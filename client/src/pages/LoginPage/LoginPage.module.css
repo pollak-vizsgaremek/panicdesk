@@ -1,0 +1,149 @@
+.loginPage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  min-height: 100vh;
+}
+
+.loginContainer {
+  background-color: var(--color-white);
+  /* width: 40rem; */
+  width: 50rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1rem 2.8rem 2.8rem;
+}
+
+.loginHeader img {
+  display: block;
+  width: 12rem;
+  height: 12rem;
+  margin: 0 auto;
+}
+
+.loginHeader h1 {
+  color: var(--color-text-primary);
+  font-weight: 800;
+  margin-top: 2.8rem;
+}
+
+.loginHeader p {
+  color: var(--color-text-secondary);
+  margin-top: 1.8rem;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 2.8rem;
+}
+
+/* .loginForm div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+} */
+
+.emailField,
+.passwordField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* .loginForm div label {
+  color: var(--color-text-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+} */
+
+.emailField label,
+.passwordField label {
+  color: var(--color-text-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* .loginForm div input {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-weight: 800;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+} */
+
+.emailField input,
+.passwordField input {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-weight: 800;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.fieldError {
+  color: var(--color-danger);
+  font-size: 1.2rem;
+}
+
+.optionsRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.optionsRow div {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.optionsRow a {
+  color: var(--color-primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.formError {
+  background: var(--color-danger-background);
+  color: var(--color-danger);
+  font-size: 1.4rem;
+  border-radius: 0.8rem;
+  padding: 1rem 1.2rem;
+}
+
+.loginForm button {
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 1.3rem 1.7rem;
+}
+
+.loginForm button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.registerPrompt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.registerPrompt span {
+  color: var(--color-text-secondary);
+  font-size: 1.4rem;
+}
+
+.registerPrompt a {
+  color: var(--color-primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
