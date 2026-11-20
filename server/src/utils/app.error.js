@@ -21,7 +21,9 @@ export default class AppError extends Error {
 
 // export default class AppError extends Error {
 
-// Létrehozol egy AppError osztályt, ami az beépített Error-ból öröklődik. Így az AppError példányok Error-nak számítanak: van message, van stack, és működik a throw, a try/catch és az instanceof Error is. Az export default miatt máshol import AppError from "./AppError.js" formában tudod behozni.
+// Létrehozol egy AppError osztályt, ami az beépített Error-ból öröklődik.
+// Így az AppError példányok Error-nak számítanak: van message, van stack, és működik a throw, a try/catch és az instanceof Error is.
+// Az export default miatt máshol import AppError from "./AppError.js" formában tudod behozni.
 
 // constructor(statusCode, code, message) {
 

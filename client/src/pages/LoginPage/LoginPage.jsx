@@ -1,14 +1,15 @@
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link /*useLocation*/, useNavigate } from "react-router";
 import { useState } from "react";
 import { validateLogin } from "./LoginPage.validation";
-import { useAuth } from "../../auth/useAuth";
 import logo from "../../assets/panic_desk_logo.png";
 import styles from "./LoginPage.module.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function LoginPage() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { login } = useAuth();
+  // const location = useLocation();
+  // const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -36,24 +37,35 @@ export default function LoginPage() {
     setClientErrors(newClientErrors);
 
     if (Object.keys(newClientErrors).length > 0) {
+      // ezt töröld, ha tesztelni akarod a szerverről jövő errort is
       return;
     }
 
     setLoading(true);
 
     try {
-      await login({ email: form.email, password: form.password });
-      // navigate("/");
-      const from = location.state?.from;
-      navigate(from ? `${from.pathname}${from.search}${from.hash}` : "/", {
-        replace: true,
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email,
+          password: form.password,
+        }),
       });
-    } catch (error) {
-      if (error.status === 400 && error.data?.errors) {
-        setErrors(error.data.errors);
-      } else {
-        setError(error.message || "Client: Sikertelen bejelentkezés.");
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 400 && data.errors) {
+          setErrors(data.errors);
+        }
+        return;
       }
+
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+      setError(error.message || "Client: Nem sikerült elérni a szervert");
     } finally {
       setLoading(false);
     }
@@ -135,7 +147,7 @@ export default function LoginPage() {
 
         <div className={styles.registerPrompt}>
           <span>Még nincs fiókod?</span>
-          <Link to="/regisztracio">Regisztrálj</Link>
+          <Link to="/register">Regisztrálj</Link>
         </div>
       </div>
     </div>

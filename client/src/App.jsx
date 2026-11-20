@@ -1,7 +1,5 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
-import AuthProvider from "./auth/AuthProvider";
-import ProtectedRoute from "./auth/ProtectedRoute";
 import MainLayout from "./layouts/MainLayout";
 
 // FONTOS: első betöltésnél amikor nincs tartalom akkor írja ki a Loading... szöveget, amikor átnavigálunk máshova utána már nem fogja kiírni a Loading... szöveget, a React elepértelmezett viselkedése, hogy az előző oldalt tartja meg amíg be nem töltődik az új oldal, ez jobb UX, mert nincs villogó Loadning... képernyő.
@@ -105,28 +103,21 @@ const loadingStyle = {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Suspense fallback={<p style={loadingStyle}>Loading...</p>}>
-          <Routes>
-            <Route path="/bejelentkezes" element={<LoginPage />} />
-            <Route path="/regisztracio" element={<RegisterPage />} />
+      <Suspense fallback={<p style={loadingStyle}>Loading...</p>}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route element={<MainLayout />}>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/jegyek" element={<TicketsPage />} />
-                <Route path="/jegy-letrehozasa" element={<NewTicketPage />} />
-                <Route path="/jegyek/:id" element={<TicketDetailPage />} />
-                <Route
-                  path="/admin-dashboard"
-                  element={<AdminDashboardPage />}
-                />
-                <Route path="/admin-users" element={<AdminUsersPage />} />
-              </Route>
-            </Route>
-          </Routes>
-        </Suspense>
-      </AuthProvider>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/jegyek" element={<TicketsPage />} />
+            <Route path="/jegy-letrehozasa" element={<NewTicketPage />} />
+            <Route path="/jegyek/:id" element={<TicketDetailPage />} />
+            <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
+            <Route path="/admin-users" element={<AdminUsersPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

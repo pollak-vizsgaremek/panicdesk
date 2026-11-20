@@ -65,13 +65,8 @@ const login = async ({ email, password }) => {
     return null;
   }
 
-  // csak teszt miatt
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
+  // teszt
+  return result.rows[0];
 };
 
 export default {

@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
 import { validateRegister } from "./RegisterPage.validation";
-import { apiFetch } from "../../services/api";
 import logo from "../../assets/panic_desk_logo.png";
 import styles from "./RegisterPage.module.css";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -35,14 +36,16 @@ export default function RegisterPage() {
     setClientErrors(newClientErrors);
 
     if (Object.keys(newClientErrors).length > 0) {
+      // ezt töröld, ha tesztelni akarod a szerverről jövő errort is
       return;
     }
 
     setLoading(true);
 
     try {
-      const data = await apiFetch("/regisztracio", {
+      const response = await fetch(`${API_URL}/register`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: form.name,
           email: form.email,
@@ -51,16 +54,19 @@ export default function RegisterPage() {
         }),
       });
 
-      // navigate("/", { state: { message: data.message } });
-      navigate("/bejelentkezes", { state: { message: data.message } });
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 400 && data.errors) {
+          setErrors(data.errors);
+        }
+        return;
+      }
+
+      navigate("/");
     } catch (error) {
       console.error(error);
-
-      if (error.status === 400 && error.data?.errors) {
-        setErrors(error.data.errors);
-      } else {
-        setError(error.message || "Client: Nem sikerült elérni a szervert");
-      }
+      setError(error.message || "Client: Nem sikerült elérni a szervert");
     } finally {
       setLoading(false);
     }
@@ -167,7 +173,7 @@ export default function RegisterPage() {
 
         <div className={styles.loginPrompt}>
           <span>Van már fiókod?</span>
-          <Link to="/bejelentkezes">Jelentkezz be</Link>
+          <Link to="/login">Jelentkezz be</Link>
         </div>
       </div>
     </div>

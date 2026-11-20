@@ -36,7 +36,7 @@ export default function NewTicketPage() {
 
         <div className={styles.categoryField}>
           <label htmlFor="category">Kategória</label>
-          <select name="" id="">
+          <select>
             <option value="" selected disabled>
               Válassz kategóriát
             </option>
@@ -49,7 +49,7 @@ export default function NewTicketPage() {
 
         <div className={styles.priorityField}>
           <label htmlFor="priority">Prioritás</label>
-          <select name="" id="">
+          <select>
             <option value="" selected disabled>
               Válassz prioritást
             </option>

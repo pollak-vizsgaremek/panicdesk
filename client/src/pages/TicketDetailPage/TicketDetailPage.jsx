@@ -20,7 +20,7 @@ export default function TicketDetailPage() {
 
         <div className={styles.statusActions}>
           <form>
-            <select name="" id="">
+            <select>
               <option value="">Nyitott</option>
               <option value="">Folyamatban</option>
               <option value="">Megoldva</option>

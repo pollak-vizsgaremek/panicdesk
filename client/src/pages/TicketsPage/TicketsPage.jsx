@@ -21,18 +21,14 @@ export default function TicketsPage() {
       <div className={styles.filterBar}>
         <div>
           <input
-            name=""
-            id=""
             aria-label="Keresés címben"
             placeholder="Keresés címben..."
           ></input>
         </div>
 
         <div>
-          <select name="" id="" aria-label="Státusz">
-            <option value="" selected>
-              Minden státusz
-            </option>
+          <select aria-label="Státusz">
+            <option value="">Minden státusz</option>
             <option value="">Nyitott</option>
             <option value="">Folyamatban</option>
             <option value="">Megoldva</option>
@@ -41,10 +37,8 @@ export default function TicketsPage() {
         </div>
 
         <div>
-          <select name="" id="" aria-label="Kategória">
-            <option value="" selected>
-              Minden kategória
-            </option>
+          <select aria-label="Kategória">
+            <option value="">Minden kategória</option>
             <option value="">Hardver</option>
             <option value="">Szoftver</option>
             <option value="">Hozzáférés</option>
@@ -53,10 +47,8 @@ export default function TicketsPage() {
         </div>
 
         <div>
-          <select name="" id="" aria-label="Prioritás">
-            <option value="" selected>
-              Minden prioritás
-            </option>
+          <select aria-label="Prioritás">
+            <option value="">Minden prioritás</option>
             <option value="">Alacsony</option>
             <option value="">Normál</option>
             <option value="">Magas</option>

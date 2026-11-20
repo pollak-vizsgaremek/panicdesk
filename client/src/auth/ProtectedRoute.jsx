@@ -1,21 +1,21 @@
-import { Navigate, Outlet, useLocation } from "react-router";
-import { useAuth } from "./useAuth";
+// import { Navigate, Outlet, useLocation } from "react-router";
+// import { useAuth } from "./useAuth";
 
-export default function ProtectedRoute() {
-  const { user, isLoading } = useAuth();
-  const location = useLocation();
+// export default function ProtectedRoute() {
+//   const { user, isLoading } = useAuth();
+//   const location = useLocation();
 
-  if (isLoading) {
-    // return null;
-    return <div>PROTECTED ROUTERBŐL: BETÖLTÉS</div>;
-  }
+//   if (isLoading) {
+//     // return null;
+//     return <div>PROTECTED ROUTERBŐL: BETÖLTÉS</div>;
+//   }
 
-  if (!user) {
-    return <Navigate to="/bejelentkezes" state={{ from: location }} replace />;
-  }
+//   if (!user) {
+//     return <Navigate to="/bejelentkezes" state={{ from: location }} replace />;
+//   }
 
-  return <Outlet />;
-}
+//   return <Outlet />;
+// }
 
 // Hogyan működik?
 // 1. useAuth() – lekéri a globális autentikációs állapotot.

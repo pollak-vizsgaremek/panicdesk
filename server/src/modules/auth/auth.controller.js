@@ -1,13 +1,5 @@
 import authService from "./auth.service.js";
 import { validateRegistration, validateLogin } from "./auth.validation.js";
-import {
-  createToken,
-  verifyToken,
-  getExpiresAt,
-  toAuthResponse,
-} from "../../utils/jwt.js";
-import { cookieOptions } from "../../config/cookieOptions.js";
-import userService from "../users/user.service.js";
 
 const register = async (req, res) => {
   const { name, email, password, passwordConfirm } = req.body;
@@ -23,13 +15,10 @@ const register = async (req, res) => {
     return res.status(400).json({ errors });
   }
 
-  const normalizedName = name.trim();
-  const normalizedEmail = email.trim().toLowerCase();
-
   try {
     const user = await authService.register({
-      name: normalizedName,
-      email: normalizedEmail,
+      name,
+      email,
       password,
     });
 
@@ -39,7 +28,7 @@ const register = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    res.status(201).json({
       message: "Server: Sikeres regisztráció",
       user: user,
     });
@@ -80,12 +69,9 @@ const login = async (req, res) => {
       });
     }
 
-    const userId = user.id;
-    const token = createToken(userId, user.role);
-    const payload = verifyToken(token);
-    res.cookie("access_token", token, cookieOptions);
-
-    res.status(200).json(toAuthResponse(user, payload));
+    res.status(200).json({
+      message: "Server: Sikeres bejelentkezés",
+    });
   } catch (error) {
     console.error(
       "Server: Hiba történt a felhasználó bejelentkezésénél",
@@ -99,30 +85,11 @@ const login = async (req, res) => {
 };
 
 const logout = async (_req, res) => {
-  res.clearCookie("access_token", cookieOptions);
-  res.status(204).send();
-};
-
-const me = async (req, res) => {
-  const userId = req.user.id;
-
-  const user = await userService.findUserById(userId);
-
-  if (!user) {
-    return res
-      .status(401)
-      .json({ message: "Unauthorized", code: "UNAUTHORIZED" });
-  }
-
-  return res.json({
-    user,
-    expiresAt: getExpiresAt(req.authPayload),
-  });
+  // folytatni
 };
 
 export default {
   register,
   login,
   logout,
-  me,
 };
