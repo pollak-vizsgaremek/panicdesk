@@ -1,6 +1,28 @@
 import authService from "./auth.service.js";
 import { validateRegistration, validateLogin } from "./auth.validation.js";
 
+import jwt from "jsonwebtoken";
+
+const REFRESH_COOKIE_NAME = "refreshToken";
+
+const getRefreshCookieOptions = () => {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // false
+    sameSite: process.env.COOKIE_SAME_SITE || "lax",
+    path: "/",
+  };
+};
+
+const setRefreshCookie = (res, refreshToken) => {
+  const decoded = jwt.decode(refreshToken);
+
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+    ...getRefreshCookieOptions(),
+    expires: new Date(decoded.exp * 1000),
+  });
+};
+
 const register = async (req, res) => {
   const { name, email, password, passwordConfirm } = req.body;
 
@@ -22,12 +44,6 @@ const register = async (req, res) => {
       password,
     });
 
-    if (!user) {
-      return res.status(404).json({
-        message: "Server: Sikertelen regisztráció",
-      });
-    }
-
     res.status(201).json({
       message: "Server: Sikeres regisztráció",
       user: user,
@@ -45,6 +61,8 @@ const register = async (req, res) => {
         ? error.message
         : "Server: Adatbázis-hiba történt",
     });
+
+    // next(error);
   }
 };
 
@@ -61,16 +79,20 @@ const login = async (req, res) => {
   }
 
   try {
-    const user = await authService.login({ email, password });
+    const result = await authService.login({ email, password });
 
-    if (!user) {
+    if (!result) {
       return res.status(401).json({
         message: "Server: Hibás email vagy jelszó",
       });
     }
 
+    setRefreshCookie(res, result.refreshToken);
+
     res.status(200).json({
       message: "Server: Sikeres bejelentkezés",
+      user: result.user,
+      accessToken: result.accessToken,
     });
   } catch (error) {
     console.error(
@@ -81,15 +103,59 @@ const login = async (req, res) => {
     res.status(500).json({
       message: "Server: Adatbázis-hiba történt",
     });
+    // next(error);
   }
 };
 
-const logout = async (_req, res) => {
-  // folytatni
+const refresh = async (req, res, next) => {
+  const refreshToken = req.cookie?.[REFRESH_COOKIE_NAME];
+
+  try {
+    const result = await authService.refresh(refreshToken);
+
+    setRefreshCookie(res, result.refreshToken);
+
+    res.status(200).json({
+      message: "Server: Tokenek sikeresen frissítve.",
+      user: result.user,
+      accessToken: result.accessToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const logout = async (req, res, next) => {
+  const refreshToken = req.cookie?.[REFRESH_COOKIE_NAME];
+
+  try {
+    await authService.logout(refreshToken);
+
+    res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions());
+
+    res.status(200).json({
+      message: "Server: Sikeres kijelentkezés.",
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 export default {
   register,
   login,
+  refresh,
   logout,
 };
+
+// auth.controller.js
+// A controller feladata a HTTP-kérések és válaszok kezelése.
+
+// Fontos: a hibákat next(error) segítségével továbbítjuk a központi error middleware-nek.
+// Így nem kell minden controllerben külön hibakezelési logikát írni.
+
+// A cookie beállítását is külön segédfüggvénybe szervezzük.
+
+// Miért nem küldjük vissza a refresh tokent JSON-ban?
+// Mert az HttpOnly cookie biztonságosabban kezeli a tokent: a frontend JavaScript nem tudja kiolvasni.
+// A böngésző automatikusan elküldi a megfelelő kéréseknél.

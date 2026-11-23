@@ -1,13 +1,16 @@
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
+
+import { useAuth } from "../../hooks/useAuth";
 import { validateRegister } from "./RegisterPage.validation";
+
 import logo from "../../assets/panic_desk_logo.png";
 import styles from "./RegisterPage.module.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 export default function RegisterPage() {
   const navigate = useNavigate();
+
+  const { register } = useAuth();
 
   const [form, setForm] = useState({
     name: "",
@@ -43,25 +46,12 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          passwordConfirm: form.passwordConfirm,
-        }),
+      await register({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        passwordConfirm: form.passwordConfirm,
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 400 && data.errors) {
-          setErrors(data.errors);
-        }
-        return;
-      }
 
       navigate("/");
     } catch (error) {

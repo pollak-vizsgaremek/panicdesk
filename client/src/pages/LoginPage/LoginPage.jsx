@@ -1,15 +1,17 @@
-import { Link /*useLocation*/, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { useState } from "react";
+
+import { useAuth } from "../../hooks/useAuth";
 import { validateLogin } from "./LoginPage.validation";
+
 import logo from "../../assets/panic_desk_logo.png";
 import styles from "./LoginPage.module.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 export default function LoginPage() {
   const navigate = useNavigate();
-  // const location = useLocation();
-  // const { login } = useAuth();
+  const location = useLocation();
+
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -20,10 +22,15 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sessionMessage] = useState(location.state?.message || "");
+
+  // const [sessionMessage] = useState(location.state?.message || "");
+  const sessionMessage = location.state?.message || "";
 
   const handleChange = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value,
+    });
   };
 
   const handleSubmit = async (event) => {
@@ -44,25 +51,15 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-        }),
+      await login({
+        email: form.email,
+        password: form.password,
       });
 
-      const data = await response.json();
+      // Eredeti oldal visszaállítása, ha védett oldalról érkezünk
+      const redirectTo = location.state?.from?.pathname || "/";
 
-      if (!response.ok) {
-        if (response.status === 400 && data.errors) {
-          setErrors(data.errors);
-        }
-        return;
-      }
-
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       console.error(error);
       setError(error.message || "Client: Nem sikerült elérni a szervert");

@@ -20,15 +20,25 @@ CREATE TABLE users (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE priorities (
-    id    UUID    PRIMARY KEY DEFAULT gen_random_uuid(),
-    name  TEXT    NOT NULL UNIQUE,
-    level INTEGER NOT NULL UNIQUE
+-- külön refresh_tokens tábla, mert így több eszközön vagy böngészőben is lehet külön refresh tokenje egy felhasználónak
+CREATE TABLE refresh_tokens (
+    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    UUID        NOT NULL,
+    token_hash TEXT        NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE categories (
     id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name  TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE priorities (
+    id    UUID    PRIMARY KEY DEFAULT gen_random_uuid(),
+    name  TEXT    NOT NULL UNIQUE,
+    level INTEGER NOT NULL UNIQUE
 );
 
 CREATE TABLE tickets (
@@ -39,22 +49,28 @@ CREATE TABLE tickets (
     created_at      TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ   NOT NULL DEFAULT now(),
 
-    priority_id     UUID          NOT NULL,
     category_id     UUID          NOT NULL,
+    priority_id     UUID          NOT NULL,
     created_by_id   UUID          NOT NULL
 );
 
 -- ---------- FOREIGN KEYS ----------
-ALTER TABLE tickets
-ADD CONSTRAINT fk_tickets_priorities
-FOREIGN KEY(priority_id)
-REFERENCES priorities(id)
-ON DELETE RESTRICT;
+ALTER TABLE refresh_tokens
+ADD CONSTRAINT fk_refresh_tokens_users
+FOREIGN KEY(user_id)
+REFERENCES users(id)
+ON DELETE CASCADE;
 
 ALTER TABLE tickets
 ADD CONSTRAINT fk_tickets_categories
 FOREIGN KEY(category_id)
 REFERENCES categories(id)
+ON DELETE RESTRICT;
+
+ALTER TABLE tickets
+ADD CONSTRAINT fk_tickets_priorities
+FOREIGN KEY(priority_id)
+REFERENCES priorities(id)
 ON DELETE RESTRICT;
 
 ALTER TABLE tickets
@@ -64,10 +80,11 @@ REFERENCES users(id)
 ON DELETE RESTRICT;
 
 -- ---------- INDEXEK ----------
-CREATE INDEX idx_tickets_priority   ON tickets(priority_id);
-CREATE INDEX idx_tickets_category   ON tickets(category_id);
-CREATE INDEX idx_tickets_created_by ON tickets(created_by_id);
-CREATE INDEX idx_tickets_status     ON tickets(status);
+CREATE INDEX idx_refresh_tokens_user_id ON refresh_tokens(user_id);
+CREATE INDEX idx_tickets_status         ON tickets(status);
+CREATE INDEX idx_tickets_category       ON tickets(category_id);
+CREATE INDEX idx_tickets_priority       ON tickets(priority_id);
+CREATE INDEX idx_tickets_created_by_id  ON tickets(created_by_id);
 
 -- ---------- TRIGGER ----------
 CREATE OR REPLACE FUNCTION set_updated_at()

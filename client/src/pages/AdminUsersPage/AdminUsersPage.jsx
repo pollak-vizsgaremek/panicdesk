@@ -1,9 +1,10 @@
-import { MdDashboardCustomize } from "react-icons/md";
 import { useEffect, useState } from "react";
+import { apiFetch } from "../../api/api.js";
+
+import { MdDashboardCustomize } from "react-icons/md";
+
 import PageHeader from "../../components/PageHeader/PageHeader";
 import styles from "./AdminUsersPage.module.css";
-
-const API_URL = import.meta.env.VITE_API_URL;
 
 export default function AdminUsersPage() {
   const [isFetching, setIsFetching] = useState(false);
@@ -28,11 +29,9 @@ export default function AdminUsersPage() {
 
         const queryString = params.toString();
 
-        const url = queryString
-          ? `${API_URL}/users?${queryString}`
-          : `${API_URL}/users`;
+        const url = queryString ? `/users?${queryString}` : `/users`;
 
-        const response = await fetch(url);
+        const response = await apiFetch(url);
 
         if (!response.ok) {
           throw new Error(
@@ -56,9 +55,11 @@ export default function AdminUsersPage() {
 
   const handleRoleChange = async (userId, newRole) => {
     try {
-      const response = await fetch(`${API_URL}/users/id/${userId}/role`, {
+      const response = await apiFetch(`/users/id/${userId}/role`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ role: newRole }),
       });
 
@@ -83,7 +84,7 @@ export default function AdminUsersPage() {
     if (!window.confirm("Biztosan törlöd ezt a felhasználót?")) return;
 
     try {
-      const response = await fetch(`${API_URL}/users/id/${userId}`, {
+      const response = await apiFetch(`/users/id/${userId}`, {
         method: "DELETE",
       });
 

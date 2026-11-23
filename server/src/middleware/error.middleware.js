@@ -4,7 +4,7 @@ export const errorHandler = (error, _req, res, _next) => {
   const statusCode = error.statusCode || 500;
 
   return res.status(statusCode).json({
-    message: statusCode === 500 ? "Szerverhiba történt" : error.message,
     code: error.code || "INTERNAL_ERROR",
+    message: statusCode === 500 ? "Szerverhiba történt" : error.message,
   });
 };
