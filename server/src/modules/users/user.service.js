@@ -1,12 +1,10 @@
 import pool from "../../config/database.js";
 
-// password_hash-t törölni éles környezetben
 const USER_SELECT_FIELDS = `
   id,
   name,
   email,
   role,
-  password_hash,
   created_at
 `;
 

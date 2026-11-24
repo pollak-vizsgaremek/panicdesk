@@ -1,8 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import { IoMdPower } from "react-icons/io";
-
 import { useAuth } from "../../hooks/useAuth";
-
 import logo from "../../assets/panic_desk_logo.png";
 import styles from "./Header.module.css";
 // import SessionTimer from "../SessionTimer/SessionTimer";

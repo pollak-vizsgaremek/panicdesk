@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../api/api.js";
-
 import { MdDashboardCustomize } from "react-icons/md";
-
 import PageHeader from "../../components/PageHeader/PageHeader";
 import styles from "./AdminUsersPage.module.css";
 
@@ -42,7 +40,6 @@ export default function AdminUsersPage() {
         const data = await response.json();
 
         setUsers(data);
-
         setIsFetching(false);
       } catch (error) {
         console.error(error);
