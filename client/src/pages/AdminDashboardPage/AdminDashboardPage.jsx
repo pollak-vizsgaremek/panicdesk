@@ -6,13 +6,19 @@ import { useEffect } from "react";
 import { useState } from "react";
 
 export default function AdminDashboardPage() {
-  const [isFetching, setIsFetching] = useState(false);
+  const [categoryIsFetching, setCategoryIsFetching] = useState(false);
+  const [priorityIsFetching, setPriorityIsFetching] = useState(false);
+
   const [categories, setCategories] = useState([]);
   const [newCategory, setNewCategory] = useState("");
 
+  const [priorities, setPriorities] = useState([]);
+  const [newPriorityName, setNewPriorityName] = useState("");
+  const [newPriorityLevel, setNewPriorityLevel] = useState("");
+
   useEffect(() => {
     const fetchCategories = async () => {
-      setIsFetching(true);
+      setCategoryIsFetching(true);
 
       try {
         const response = await apiFetch("/categories");
@@ -26,19 +32,43 @@ export default function AdminDashboardPage() {
         const data = await response.json();
 
         setCategories(data);
-        setIsFetching(false);
+        setCategoryIsFetching(false);
       } catch (error) {
         console.error(error);
-        setIsFetching(false);
+        setCategoryIsFetching(false);
       }
     };
 
     fetchCategories();
   }, []);
 
-  const handleAddCategory = async () => {
-    const name = newCategory;
+  useEffect(() => {
+    const fetchPriorities = async () => {
+      setPriorityIsFetching(true);
 
+      try {
+        const response = await apiFetch("/priorities");
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni a prioritásokat: ${response.status}`,
+          );
+        }
+
+        const data = await response.json();
+
+        setPriorities(data);
+        setPriorityIsFetching(false);
+      } catch (error) {
+        console.error(error);
+        setPriorityIsFetching(false);
+      }
+    };
+
+    fetchPriorities();
+  }, []);
+
+  const handleAddCategory = async () => {
     if (!newCategory) return;
 
     try {
@@ -46,7 +76,7 @@ export default function AdminDashboardPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          categoryName: name,
+          categoryName: newCategory,
         }),
       });
 
@@ -65,7 +95,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleDelete = async (categoryId) => {
+  const handleDeleteCategory = async (categoryId) => {
     if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
 
     try {
@@ -75,13 +105,63 @@ export default function AdminDashboardPage() {
 
       if (!response.ok) {
         throw new Error(
-          `Nem sikerült törölni a felhasználót: ${response.status}`,
+          `Nem sikerült törölni a kategóriát: ${response.status}`,
         );
       }
 
       // törlés utáni frissítés
       setCategories((prev) =>
         prev.filter((category) => category.id !== categoryId),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleAddPriority = async () => {
+    if (!newPriorityName || !newPriorityLevel) return;
+
+    try {
+      const response = await apiFetch(`/priorities`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          priorityName: newPriorityName,
+          priorityLevel: newPriorityLevel,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Nem sikerült hozzáadni a kategóriát: ${response.status}`,
+        );
+      }
+
+      const data = await response.json();
+
+      setPriorities((prev) => [...prev, data]);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDeletePriority = async (priorityId) => {
+    if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
+
+    try {
+      const response = await apiFetch(`/priorities/id/${priorityId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Nem sikerült törölni a prioritást: ${response.status}`,
+        );
+      }
+
+      // törlés utáni frissítés
+      setPriorities((prev) =>
+        prev.filter((priority) => priority.id !== priorityId),
       );
     } catch (error) {
       console.error(error);
@@ -186,14 +266,14 @@ export default function AdminDashboardPage() {
             </div>
           </form>
 
-          {!isFetching && categories.length > 0 && (
+          {!categoryIsFetching && categories.length > 0 && (
             <ul>
               {categories.map((category) => (
                 <li key={category.name}>
                   <p>{category.name}</p>
                   <button
                     type="button"
-                    onClick={() => handleDelete(category.id)}
+                    onClick={() => handleDeleteCategory(category.id)}
                   >
                     Törlés
                   </button>
@@ -206,35 +286,50 @@ export default function AdminDashboardPage() {
         <div className={styles.adminPanel}>
           <h2>Prioritások kezelése</h2>
 
-          <form action="">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAddPriority();
+            }}
+          >
             <div>
-              <input type="text" placeholder="Új prioritás" />
-              <input type="text" placeholder="1-9" />
+              <input
+                id="priorityName"
+                name="priorityName"
+                type="text"
+                placeholder="Új prioritás"
+                value={newPriorityName}
+                onChange={(e) => setNewPriorityName(e.target.value)}
+              />
+              <input
+                id="priorityLevel"
+                name="priorityLevel"
+                type="text"
+                placeholder="1-9"
+                value={newPriorityLevel}
+                onChange={(e) => setNewPriorityLevel(e.target.value)}
+              />
               <button type="submit">Hozzáadás</button>
             </div>
           </form>
 
-          <ul>
-            <li>
-              <p>{`Alacsony (1)`}</p>
-              <button>Törlés</button>
-            </li>
-
-            <li>
-              <p>{`Normál (2)`}</p>
-              <button>Törlés</button>
-            </li>
-
-            <li>
-              <p>{`Magas (3)`}</p>
-              <button>Törlés</button>
-            </li>
-
-            <li>
-              <p>{`Sürgős (4)`}</p>
-              <button>Törlés</button>
-            </li>
-          </ul>
+          {!priorityIsFetching && priorities.length > 0 && (
+            <ul>
+              {priorities.map((priority) => (
+                <li key={priority.name}>
+                  <p>
+                    {priority.name} ({priority.level})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePriority(priority.id)}
+                  >
+                    Törlés
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </>
