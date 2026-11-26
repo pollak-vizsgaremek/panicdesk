@@ -6,8 +6,8 @@ const router = express.Router();
 
 router.get(
   "/",
-  authMiddleware.authenticate,
-  authMiddleware.authorize("ADMIN"),
+  // authMiddleware.authenticate,
+  // authMiddleware.authorize("ADMIN"),
   userController.getAllUsers,
 );
 

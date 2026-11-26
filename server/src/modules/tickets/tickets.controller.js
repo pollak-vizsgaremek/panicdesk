@@ -1,21 +1,25 @@
 import ticketService from "./ticket.service.js";
 
-const getAllTickets = async (req, res) => {};
+const getAllTickets = async (_req, res) => {
+  try {
+    const tickets = await ticketService.findAllTickets();
 
-const getTicketById = async (req, res) => {};
+    res.status(200).json(tickets);
+  } catch (error) {
+    console.error("Server: Hiba történt a jegyek lekérdezésekor:", error);
+
+    res.status(500).json({
+      message: "Server: Adatbázis-hiba történt",
+    });
+  }
+};
+
+// const getTicketById = async (req, res) => {};
 
 const createTicket = async (req, res) => {
-  const { title, description, status, categoryId, priorityId, createdById } =
-    req.body;
+  const { title, description, userId, categoryId, priorityId } = req.body;
 
-  if (
-    !title ||
-    !description ||
-    !status ||
-    !categoryId ||
-    !priorityId ||
-    !createdById
-  ) {
+  if (!title || !description || !userId || !categoryId || !priorityId) {
     return res.status(400).json({
       message: "Server: Hiányzó adatok",
     });
@@ -25,10 +29,9 @@ const createTicket = async (req, res) => {
     const ticket = await ticketService.createTicket({
       title,
       description,
-      status,
+      userId,
       categoryId,
       priorityId,
-      createdById,
     });
 
     if (!ticket) {
@@ -55,7 +58,7 @@ const deleteTicket = async (req, res) => {};
 
 export default {
   getAllTickets,
-  getTicketById,
+  // getTicketById,
   createTicket,
   updateTicketCategory,
   updateTicketPriority,

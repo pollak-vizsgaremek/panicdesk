@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { apiFetch } from "../../api/api.js";
 import { IoTicketOutline } from "react-icons/io5";
 import { IoIosArrowForward } from "react-icons/io";
 import { IoIosArrowBack } from "react-icons/io";
@@ -6,7 +8,104 @@ import PageHeader from "../../components/PageHeader/PageHeader";
 import StatusBadge from "../../components/StatusBadge/StatusBadge";
 import styles from "./TicketsPage.module.css";
 
+const statusMap = {
+  OPEN: "open",
+  IN_PROGRESS: "in_progress",
+  RESOLVED: "resolved",
+  CLOSED: "closed",
+};
+
 export default function TicketsPage() {
+  const [tickets, setTickets] = useState([]);
+  const [isTicketsFetching, setIsTicketsFetching] = useState(false);
+
+  const [categories, setCategories] = useState([]);
+  const [isCategoriesFetching, setIsCategoriesFetching] = useState(false);
+
+  const [priorities, setPriorities] = useState([]);
+  const [isPrioritiesFetching, setIsPrioritiesFetching] = useState(false);
+
+  // TICKETS FETCHING
+  useEffect(() => {
+    const fetchTickets = async () => {
+      setIsTicketsFetching(true);
+
+      try {
+        const response = await apiFetch("/tickets");
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni a jegyeket: ${response.status}`,
+          );
+        }
+
+        const data = await response.json();
+
+        setTickets(data);
+        setIsTicketsFetching(false);
+      } catch (error) {
+        console.error(error);
+        setIsTicketsFetching(false);
+      }
+    };
+
+    fetchTickets();
+  }, []);
+
+  // CATEGORIES FETCHING
+  useEffect(() => {
+    const fetchCategories = async () => {
+      setIsCategoriesFetching(true);
+
+      try {
+        const response = await apiFetch("/categories");
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni a kategóriákat: ${response.status}`,
+          );
+        }
+
+        const data = await response.json();
+
+        setCategories(data);
+        setIsCategoriesFetching(false);
+      } catch (error) {
+        console.error(error);
+        setIsCategoriesFetching(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // PRIORITIES FETCHING
+  useEffect(() => {
+    const fetchPriorities = async () => {
+      setIsTicketsFetching(true);
+
+      try {
+        const response = await apiFetch("/priorities");
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni a prioritásokat: ${response.status}`,
+          );
+        }
+
+        const data = await response.json();
+
+        setPriorities(data);
+        setIsPrioritiesFetching(false);
+      } catch (error) {
+        console.error(error);
+        setIsPrioritiesFetching(false);
+      }
+    };
+
+    fetchPriorities();
+  }, []);
+
   return (
     <>
       <PageHeader
@@ -29,31 +128,37 @@ export default function TicketsPage() {
         <div>
           <select aria-label="Státusz">
             <option value="">Minden státusz</option>
-            <option value="">Nyitott</option>
-            <option value="">Folyamatban</option>
-            <option value="">Megoldva</option>
-            <option value="">Lezárva</option>
+            <option value="OPEN">Nyitott</option>
+            <option value="IN_PROGRESS">Folyamatban</option>
+            <option value="RESOLVED">Megoldva</option>
+            <option value="CLOSED">Lezárva</option>
           </select>
         </div>
 
         <div>
-          <select aria-label="Kategória">
-            <option value="">Minden kategória</option>
-            <option value="">Hardver</option>
-            <option value="">Szoftver</option>
-            <option value="">Hozzáférés</option>
-            <option value="">Egyéb</option>
-          </select>
+          {!isCategoriesFetching && categories.length > 0 && (
+            <select aria-label="Kategória">
+              <option value="">Minden kategória</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div>
-          <select aria-label="Prioritás">
-            <option value="">Minden prioritás</option>
-            <option value="">Alacsony</option>
-            <option value="">Normál</option>
-            <option value="">Magas</option>
-            <option value="">Sürgős</option>
-          </select>
+          {!isPrioritiesFetching && priorities.length > 0 && (
+            <select aria-label="Prioritás">
+              <option value="">Minden prioritás</option>
+              {priorities.map((priority) => (
+                <option key={priority.id} value={priority.name}>
+                  {priority.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 
@@ -62,71 +167,31 @@ export default function TicketsPage() {
         <p>Módosítsd a szűrőket, vagy hozz létre egy új hibajegyet.</p>
       </div>
 
-      <div className={styles.ticketGrid}>
-        <Link className={styles.ticketCard} to="/ticket/1">
-          <div className={styles.ticketCardTop}>
-            <StatusBadge status="open" />
-            <span className={styles.ticketDate}>2026.10.22.</span>
-          </div>
+      {!isTicketsFetching && tickets.length > 0 && (
+        <div className={styles.ticketGrid}>
+          {tickets.map((ticket) => (
+            <Link
+              key={ticket.id}
+              className={styles.ticketCard}
+              to={`/jegyek/${ticket.id}`}
+            >
+              <div className={styles.ticketCardTop}>
+                <StatusBadge status={statusMap[ticket.status]} />
+                <span className={styles.ticketDate}>{ticket.created_at}</span>
+              </div>
 
-          <h2>Monitor cseréje</h2>
+              <h2>{ticket.title}</h2>
 
-          <p>A második monitor képe időnként elsötétül.</p>
+              <p>{ticket.description}</p>
 
-          <div className={styles.ticketMeta}>
-            <span>Hardver</span>
-            <span>Prioritás: Sürgős</span>
-          </div>
-        </Link>
-
-        <Link className={styles.ticketCard} to="/ticket/2">
-          <div className={styles.ticketCardTop}>
-            <StatusBadge status="in_progress" />
-            <span className={styles.ticketDate}>2026.10.22.</span>
-          </div>
-
-          <h2>Monitor cseréje</h2>
-
-          <p>A második monitor képe időnként elsötétül.</p>
-
-          <div className={styles.ticketMeta}>
-            <span>Hardver</span>
-            <span>Prioritás: Sürgős</span>
-          </div>
-        </Link>
-
-        <Link className={styles.ticketCard} to="/ticket/3">
-          <div className={styles.ticketCardTop}>
-            <StatusBadge status="resolved" />
-            <span className={styles.ticketDate}>2026.10.22.</span>
-          </div>
-
-          <h2>Monitor cseréje</h2>
-
-          <p>A második monitor képe időnként elsötétül.</p>
-
-          <div className={styles.ticketMeta}>
-            <span>Hardver</span>
-            <span>Prioritás: Sürgős</span>
-          </div>
-        </Link>
-
-        <Link className={styles.ticketCard} to="/ticket/4">
-          <div className={styles.ticketCardTop}>
-            <StatusBadge status="closed" />
-            <span className={styles.ticketDate}>2026.10.22.</span>
-          </div>
-
-          <h2>Monitor cseréje</h2>
-
-          <p>A második monitor képe időnként elsötétül.</p>
-
-          <div className={styles.ticketMeta}>
-            <span>Hardver</span>
-            <span>Prioritás: Sürgős</span>
-          </div>
-        </Link>
-      </div>
+              <div className={styles.ticketMeta}>
+                <span>{ticket.category_name}</span>
+                <span>Prioritás: {ticket.priority_name}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <nav className={styles.pagination}>
         <button type="button" disabled>

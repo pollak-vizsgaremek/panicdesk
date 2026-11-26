@@ -134,9 +134,9 @@ VALUES
 -- asdasd123
 ('Molnár Tamás', 'molnartamas@gmail.com', '385bf132-97e3-4bb0-8164-a6a1101ca6a4', 'ADMIN'),
 ('Felhasznalo 01', 'felhasznalo01@helpdesk.com', 'fbbb5480-2597-467c-9391-287cdac8e6df', 'USER'),
-('Felhasznalo 02', 'felhasznalo01@helpdesk.com', '8afd5377-f239-4437-b0aa-76245f8038b4', 'USER'),
-('Felhasznalo 03', 'felhasznalo01@helpdesk.com', '4224816c-d958-4ec7-90a6-14ba94add26b', 'USER'),
-('Felhasznalo 04', 'felhasznalo01@helpdesk.com', '432c8e48-9fee-4ea2-a5d4-fad5e0850c26', 'USER');
+('Felhasznalo 02', 'felhasznalo02@helpdesk.com', '8afd5377-f239-4437-b0aa-76245f8038b4', 'USER'),
+('Felhasznalo 03', 'felhasznalo03@helpdesk.com', '4224816c-d958-4ec7-90a6-14ba94add26b', 'USER'),
+('Felhasznalo 04', 'felhasznalo04@helpdesk.com', '432c8e48-9fee-4ea2-a5d4-fad5e0850c26', 'USER');
 
 INSERT INTO priorities (name, level)
 VALUES
@@ -150,12 +150,3 @@ VALUES
 ('Hardver'),
 ('Hozzáférés'),
 ('Szoftver');
-
-
-
--- INSERT INTO tickets (title, description, status, category_id, priority_id)
--- VALUES
--- ('Monitor cseréje', 'A második monitor képe időnként elsötétül.', 'OPEN', 'Hardver', 'Sürgős'),
--- ('Nem indul a laptop', 'A bekapcsológomb megnyomása után csak villog a LED.', 'IN_PROGRESS', 'Hardver', 'Magas'),
--- ('Új munkatárs hozzáférése', 'Kérem az új kolléga beléptetését a belső portálra.', 'RESOLVED', 'Hozzáférés', 'Alacsony'),
--- ('VPN kapcsolat megszakad', 'A VPN néhány perc után bontja a kapcsolatot', 'CLOSED', 'Szoftver', 'Normál');

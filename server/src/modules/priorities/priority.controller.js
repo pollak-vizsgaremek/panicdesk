@@ -31,7 +31,7 @@ const createPriority = async (req, res) => {
 
     if (!priority) {
       return res.status(404).json({
-        message: "Server: Hiba történt a priority létrehozásakor",
+        message: "Server: A priority nem jött létre",
       });
     }
 
