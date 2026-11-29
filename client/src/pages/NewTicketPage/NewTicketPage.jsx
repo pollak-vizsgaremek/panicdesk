@@ -1,10 +1,71 @@
 import { useNavigate } from "react-router";
-import { IoArrowUndoOutline } from "react-icons/io5";
+import { useState } from "react";
+import { apiFetch } from "../../api/api";
+import useFetch from "../../hooks/useFetch.js";
 import PageHeader from "../../components/PageHeader/PageHeader";
+
+import { IoArrowUndoOutline } from "react-icons/io5";
 import styles from "./NewTicketPage.module.css";
 
 export default function NewTicketPage() {
   const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    // userId: "", // backend JWT alapján határozza meg
+    categoryId: "",
+    priorityId: "",
+  });
+
+  const handleChange = (event) => {
+    // setForm({ ...form, [event.target.name]: event.target.value });
+    const { name, value } = event.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      const response = await apiFetch("/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description,
+          // mindig a hitelesített felhasználó access tokenjéből vedd át, ne a frontend által küldött adatból, így egy felhasználó nem tud más nevében hibajegyet létrehozni
+          // userId:,
+          categoryId: form.categoryId,
+          priorityId: form.priorityId,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Nem sikerült létrehozni a hibajegyet");
+      }
+
+      navigate(`/jegyek/${data.id}`);
+    } catch (error) {
+      console.error("Nem sikerült létrehozni a hibajegyet:", error);
+    }
+  };
+
+  const { data: categories, isLoading: isCategoriesFetching } = useFetch(
+    "/categories",
+    "Nem sikerült lekérni a kategóriákat",
+  );
+
+  const { data: priorities, isLoading: isPrioritiesFetching } = useFetch(
+    "/priorities",
+    "Nem sikerült lekérni a prioritásokat",
+  );
 
   return (
     <>
@@ -17,50 +78,70 @@ export default function NewTicketPage() {
         icon={IoArrowUndoOutline}
       />
 
-      <form className={styles.ticketForm}>
+      <form className={styles.ticketForm} onSubmit={handleSubmit}>
         <div className={styles.titleField}>
           <label htmlFor="title">Cím</label>
-          <input id="title" type="text" placeholder="Rövid, leíró cím" />
+          <input
+            id="title"
+            name="title"
+            type="text"
+            placeholder="Rövid, leíró cím"
+            value={form.title}
+            onChange={handleChange}
+          />
         </div>
 
         <div className={styles.descriptionField}>
           <label htmlFor="description">Leírás</label>
           <textarea
             id="description"
+            name="description"
             rows={7}
             placeholder="Mi történt? Mikor jelentkezett a hiba?"
+            value={form.description}
+            onChange={handleChange}
           />
         </div>
 
         <div className={styles.categoryField}>
           <label htmlFor="category">Kategória</label>
-          <select>
-            <option value="" selected disabled>
-              Válassz kategóriát
-            </option>
-            <option value="">Hardver</option>
-            <option value="">Szoftver</option>
-            <option value="">Hozzáférés</option>
-            <option value="">Egyéb</option>
-          </select>
+          {!isCategoriesFetching && categories.length > 0 && (
+            <select
+              id="category"
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+            >
+              <option value="">Válassz kategóriát</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className={styles.priorityField}>
           <label htmlFor="priority">Prioritás</label>
-          <select>
-            <option value="" selected disabled>
-              Válassz prioritást
-            </option>
-            <option value="">Alacsony</option>
-            <option value="">Normál</option>
-            <option value="">Magas</option>
-            <option value="">Sürgős</option>
-          </select>
+          {!isPrioritiesFetching && priorities.length > 0 && (
+            <select
+              id="priority"
+              name="priorityId"
+              value={form.categoryId}
+              onChange={handleChange}
+            >
+              <option value="">Válassz prioritást</option>
+              {priorities.map((priority) => (
+                <option key={priority.id} value={priority.id}>
+                  {priority.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
-        <button type="submit" onClick={() => navigate("/jegyek/:id")}>
-          Hibajegy létrehozása
-        </button>
+        <button type="submit">Hibajegy létrehozása</button>
       </form>
     </>
   );

@@ -16,15 +16,15 @@ const statusMap = {
 };
 
 export default function TicketsPage() {
-  const { data: tickets, isFetching: isTicketsFetching } = useFetch(
+  const { data: tickets, isLoading: isTicketsFetching } = useFetch(
     "/tickets",
     "Nem sikerült lekérni a jegyeket",
   );
-  const { data: categories, isFetching: isCategoriesFetching } = useFetch(
+  const { data: categories, isLoading: isCategoriesFetching } = useFetch(
     "/categories",
     "Nem sikerült lekérni a kategóriákat",
   );
-  const { data: priorities, isFetching: isPrioritiesFetching } = useFetch(
+  const { data: priorities, isLoading: isPrioritiesFetching } = useFetch(
     "/priorities",
     "Nem sikerült lekérni a prioritásokat",
   );
@@ -85,10 +85,12 @@ export default function TicketsPage() {
         </div>
       </div>
 
-      <div className={styles.emptyState}>
-        <h2>Nincs találat</h2>
-        <p>Módosítsd a szűrőket, vagy hozz létre egy új hibajegyet.</p>
-      </div>
+      {!isTicketsFetching && tickets.length === 0 && (
+        <div className={styles.emptyState}>
+          <h2>Nincs találat</h2>
+          <p>Módosítsd a szűrőket, vagy hozz létre egy új hibajegyet.</p>
+        </div>
+      )}
 
       {!isTicketsFetching && tickets.length > 0 && (
         <div className={styles.ticketGrid}>

@@ -55,10 +55,12 @@ const refreshAccessToken = async () => {
 
 // Központi API-kérés
 const apiFetch = async (endpoint, options = {}) => {
-  const { _retry, ...fetchOptions } = options;
+  // const { _retry, ...fetchOptions } = options;
+  const { _retry = false, ...fetchOptions } = options;
 
   const makeRequest = () => {
-    const headers = new Headers(options.headers);
+    // const headers = new Headers(options.headers);
+    const headers = new Headers(fetchOptions.headers);
 
     if (accessToken) {
       headers.set("Authorization", `Bearer ${accessToken}`);
