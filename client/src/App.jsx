@@ -1,28 +1,24 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
-import MainLayout from "./layouts/MainLayout.jsx";
-import AuthProvider from "./context/AuthProvider.jsx";
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.jsx";
+import MainLayout from "./layouts/MainLayout";
+import AuthProvider from "./context/AuthProvider";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
 // FONTOS: első betöltésnél amikor nincs tartalom akkor írja ki a Loading... szöveget, amikor átnavigálunk máshova utána már nem fogja kiírni a Loading... szöveget, a React elepértelmezett viselkedése, hogy az előző oldalt tartja meg amíg be nem töltődik az új oldal, ez jobb UX, mert nincs villogó Loadning... képernyő.
 
-const LoginPage = lazy(() => import("./pages/LoginPage/LoginPage.jsx"));
-const RegisterPage = lazy(
-  () => import("./pages/RegisterPage/RegisterPage.jsx"),
-);
-const HomePage = lazy(() => import("./pages/HomePage/HomePage.jsx"));
-const TicketsPage = lazy(() => import("./pages/TicketsPage/TicketsPage.jsx"));
-const NewTicketPage = lazy(
-  () => import("./pages/NewTicketPage/NewTicketPage.jsx"),
-);
+const LoginPage = lazy(() => import("./pages/LoginPage/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage/RegisterPage"));
+const HomePage = lazy(() => import("./pages/HomePage/HomePage"));
+const TicketsPage = lazy(() => import("./pages/TicketsPage/TicketsPage"));
+const NewTicketPage = lazy(() => import("./pages/NewTicketPage/NewTicketPage"));
 const TicketDetailPage = lazy(
-  () => import("./pages/TicketDetailPage/TicketDetailPage.jsx"),
+  () => import("./pages/TicketDetailPage/TicketDetailPage"),
 );
 const AdminDashboardPage = lazy(
-  () => import("./pages/AdminDashboardPage/AdminDashboardPage.jsx"),
+  () => import("./pages/AdminDashboardPage/AdminDashboardPage"),
 );
 const AdminUsersPage = lazy(
-  () => import("./pages/AdminUsersPage/AdminUsersPage.jsx"),
+  () => import("./pages/AdminUsersPage/AdminUsersPage"),
 );
 
 // const LoginPage = lazy(
