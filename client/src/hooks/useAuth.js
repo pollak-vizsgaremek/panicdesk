@@ -1,11 +1,11 @@
-import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { use } from "react";
+import { AuthContext } from "../context/AuthContext.js";
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
+  const context = use(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth csak AuthProvider komponensen belül használható");
+    throw new Error("Client: useAuth csak <AuthProvider> alatt használható");
   }
 
   return context;

@@ -1,172 +1,221 @@
-import { FaUsers } from "react-icons/fa";
-import { apiFetch } from "../../api/api.js";
-import PageHeader from "../../components/PageHeader/PageHeader";
-import styles from "./AdminDashboardPage.module.css";
-import { useEffect } from "react";
 import { useState } from "react";
+import useResource from "../../hooks/useResource.js";
+import PageHeader from "../../components/PageHeader/PageHeader";
+
+import { FaUsers } from "react-icons/fa";
+import styles from "./AdminDashboardPage.module.css";
 
 export default function AdminDashboardPage() {
-  const [categoryIsFetching, setCategoryIsFetching] = useState(false);
-  const [priorityIsFetching, setPriorityIsFetching] = useState(false);
-
-  const [categories, setCategories] = useState([]);
+  const categories = useResource("/categories", {
+    fetch: "Nem sikerült lekérni a kategóriákat",
+    add: "Nem sikerült hozzáadni a kategóriákat",
+    remove: "Nem sikerült törölni a kategóriákat",
+  });
   const [newCategory, setNewCategory] = useState("");
 
-  const [priorities, setPriorities] = useState([]);
+  const priorities = useResource("/priorities", {
+    fetch: "Nem sikerült lekérni a prioritásokat",
+    add: "Nem sikerült hozzáadni a prioritásokat",
+    remove: "Nem sikerült törölni a prioritásokat",
+  });
   const [newPriorityName, setNewPriorityName] = useState("");
   const [newPriorityLevel, setNewPriorityLevel] = useState("");
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      setCategoryIsFetching(true);
-
-      try {
-        const response = await apiFetch("/categories");
-
-        if (!response.ok) {
-          throw new Error(
-            `Nem sikerült lekérni a kategóriákat: ${response.status}`,
-          );
-        }
-
-        const data = await response.json();
-
-        setCategories(data);
-        setCategoryIsFetching(false);
-      } catch (error) {
-        console.error(error);
-        setCategoryIsFetching(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    const fetchPriorities = async () => {
-      setPriorityIsFetching(true);
-
-      try {
-        const response = await apiFetch("/priorities");
-
-        if (!response.ok) {
-          throw new Error(
-            `Nem sikerült lekérni a prioritásokat: ${response.status}`,
-          );
-        }
-
-        const data = await response.json();
-
-        setPriorities(data);
-        setPriorityIsFetching(false);
-      } catch (error) {
-        console.error(error);
-        setPriorityIsFetching(false);
-      }
-    };
-
-    fetchPriorities();
-  }, []);
-
   const handleAddCategory = async () => {
     if (!newCategory) return;
-
-    try {
-      const response = await apiFetch(`/categories/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          categoryName: newCategory,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Nem sikerült hozzáadni a kategóriát: ${response.status}`,
-        );
-      }
-
-      const data = await response.json();
-
-      // hozzáadás utáni frissítés
-      setCategories((prev) => [...prev, data]);
-    } catch (error) {
-      console.error(error);
-    }
+    const ok = await categories.add({ categoryName: newCategory });
+    if (ok) setNewCategory("");
   };
 
-  const handleDeleteCategory = async (categoryId) => {
+  const handleDeleteCategory = async (id) => {
     if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
-
-    try {
-      const response = await apiFetch(`/categories/id/${categoryId}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Nem sikerült törölni a kategóriát: ${response.status}`,
-        );
-      }
-
-      // törlés utáni frissítés
-      setCategories((prev) =>
-        prev.filter((category) => category.id !== categoryId),
-      );
-    } catch (error) {
-      console.error(error);
-    }
+    categories.remove(id);
   };
 
   const handleAddPriority = async () => {
-    if (!newPriorityName || !newPriorityLevel) return;
+    const level = Number(newPriorityLevel);
 
-    try {
-      const response = await apiFetch(`/priorities`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          priorityName: newPriorityName,
-          priorityLevel: newPriorityLevel,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Nem sikerült hozzáadni a kategóriát: ${response.status}`,
-        );
-      }
-
-      const data = await response.json();
-
-      setPriorities((prev) => [...prev, data]);
-    } catch (error) {
-      console.error(error);
+    if (!newPriorityName || !Number.isInteger(level) || level < 1 || level > 9)
+      return;
+    const ok = await priorities.add({
+      priorityName: newPriorityName,
+      priorityLevel: level,
+    });
+    if (ok) {
+      setNewPriorityName("");
+      setNewPriorityLevel("");
     }
   };
 
-  const handleDeletePriority = async (priorityId) => {
-    if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
-
-    try {
-      const response = await apiFetch(`/priorities/id/${priorityId}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Nem sikerült törölni a prioritást: ${response.status}`,
-        );
-      }
-
-      // törlés utáni frissítés
-      setPriorities((prev) =>
-        prev.filter((priority) => priority.id !== priorityId),
-      );
-    } catch (error) {
-      console.error(error);
-    }
+  const handleDeletePriority = async (id) => {
+    if (!window.confirm("Biztosan törlöd ezt a prioritást?")) return;
+    priorities.remove(id);
   };
+
+  // const [categoryIsFetching, setCategoryIsFetching] = useState(false);
+  // const [priorityIsFetching, setPriorityIsFetching] = useState(false);
+
+  // const [categories, setCategories] = useState([]);
+  // const [newCategory, setNewCategory] = useState("");
+
+  // const [priorities, setPriorities] = useState([]);
+  // const [newPriorityName, setNewPriorityName] = useState("");
+  // const [newPriorityLevel, setNewPriorityLevel] = useState("");
+
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     setCategoryIsFetching(true);
+
+  //     try {
+  //       const response = await apiFetch("/categories");
+
+  //       if (!response.ok) {
+  //         throw new Error(
+  //           `Nem sikerült lekérni a kategóriákat: ${response.status}`,
+  //         );
+  //       }
+
+  //       const data = await response.json();
+
+  //       setCategories(data);
+  //       setCategoryIsFetching(false);
+  //     } catch (error) {
+  //       console.error(error);
+  //       setCategoryIsFetching(false);
+  //     }
+  //   };
+
+  //   fetchCategories();
+  // }, []);
+
+  // useEffect(() => {
+  //   const fetchPriorities = async () => {
+  //     setPriorityIsFetching(true);
+
+  //     try {
+  //       const response = await apiFetch("/priorities");
+
+  //       if (!response.ok) {
+  //         throw new Error(
+  //           `Nem sikerült lekérni a prioritásokat: ${response.status}`,
+  //         );
+  //       }
+
+  //       const data = await response.json();
+
+  //       setPriorities(data);
+  //       setPriorityIsFetching(false);
+  //     } catch (error) {
+  //       console.error(error);
+  //       setPriorityIsFetching(false);
+  //     }
+  //   };
+
+  //   fetchPriorities();
+  // }, []);
+
+  // const handleAddCategory = async () => {
+  //   if (!newCategory) return;
+
+  //   try {
+  //     const response = await apiFetch(`/categories/`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         categoryName: newCategory,
+  //       }),
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error(
+  //         `Nem sikerült hozzáadni a kategóriát: ${response.status}`,
+  //       );
+  //     }
+
+  //     const data = await response.json();
+
+  //     // hozzáadás utáni frissítés
+  //     setCategories((prev) => [...prev, data]);
+  //     setNewCategory("");
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+
+  // const handleDeleteCategory = async (categoryId) => {
+  //   if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
+
+  //   try {
+  //     const response = await apiFetch(`/categories/id/${categoryId}`, {
+  //       method: "DELETE",
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error(
+  //         `Nem sikerült törölni a kategóriát: ${response.status}`,
+  //       );
+  //     }
+
+  //     // törlés utáni frissítés
+  //     setCategories((prev) =>
+  //       prev.filter((category) => category.id !== categoryId),
+  //     );
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+
+  // const handleAddPriority = async () => {
+  //   if (!newPriorityName || !newPriorityLevel) return;
+
+  //   try {
+  //     const response = await apiFetch(`/priorities`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         priorityName: newPriorityName,
+  //         priorityLevel: newPriorityLevel,
+  //       }),
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error(
+  //         `Nem sikerült hozzáadni a prioritást: ${response.status}`,
+  //       );
+  //     }
+
+  //     const data = await response.json();
+
+  //     setPriorities((prev) => [...prev, data]);
+  //     setNewPriorityName("");
+  //     setNewPriorityLevel("");
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+
+  // const handleDeletePriority = async (priorityId) => {
+  //   if (!window.confirm("Biztosan törlöd ezt a prioritást?")) return;
+
+  //   try {
+  //     const response = await apiFetch(`/priorities/id/${priorityId}`, {
+  //       method: "DELETE",
+  //     });
+
+  //     if (!response.ok) {
+  //       throw new Error(
+  //         `Nem sikerült törölni a prioritást: ${response.status}`,
+  //       );
+  //     }
+
+  //     // törlés utáni frissítés
+  //     setPriorities((prev) =>
+  //       prev.filter((priority) => priority.id !== priorityId),
+  //     );
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
 
   return (
     <>
@@ -266,10 +315,10 @@ export default function AdminDashboardPage() {
             </div>
           </form>
 
-          {!categoryIsFetching && categories.length > 0 && (
+          {!categories.isLoading && categories.items.length > 0 && (
             <ul>
-              {categories.map((category) => (
-                <li key={category.name}>
+              {categories.items.map((category) => (
+                <li key={category.id}>
                   <p>{category.name}</p>
                   <button
                     type="button"
@@ -313,10 +362,10 @@ export default function AdminDashboardPage() {
             </div>
           </form>
 
-          {!priorityIsFetching && priorities.length > 0 && (
+          {!priorities.isLoading && priorities.items.length > 0 && (
             <ul>
-              {priorities.map((priority) => (
-                <li key={priority.name}>
+              {priorities.items.map((priority) => (
+                <li key={priority.id}>
                   <p>
                     {priority.name} ({priority.level})
                   </p>

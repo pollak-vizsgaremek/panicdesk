@@ -108,12 +108,12 @@ const login = async (req, res) => {
 };
 
 const refresh = async (req, res, next) => {
-  const refreshToken = req.cookie?.[REFRESH_COOKIE_NAME];
+  const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
 
   try {
     const result = await authService.refresh(refreshToken);
 
-    setRefreshCookie(res, result.refreshToken);
+    // setRefreshCookie(res, result.refreshToken);
 
     res.status(200).json({
       message: "Server: Tokenek sikeresen frissítve.",
@@ -126,7 +126,7 @@ const refresh = async (req, res, next) => {
 };
 
 const logout = async (req, res, next) => {
-  const refreshToken = req.cookie?.[REFRESH_COOKIE_NAME];
+  const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
 
   try {
     await authService.logout(refreshToken);

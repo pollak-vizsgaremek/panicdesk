@@ -147,6 +147,115 @@ const login = async ({ email, password }) => {
   // };
 };
 
+// const refresh = async (refreshToken) => {
+//   if (!refreshToken) {
+//     throw new AppError(
+//       401,
+//       "REFRESH_TOKEN_REQUIRED",
+//       "Server: Hiányzó refresh token.",
+//     );
+//   }
+
+//   let decoded;
+
+//   try {
+//     decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, {
+//       algorithms: ["HS256"],
+//       issuer: process.env.JWT_ISSUER,
+//     });
+//   } catch {
+//     throw new AppError(
+//       401,
+//       "INVALID_REFRESH_TOKEN",
+//       "Server: Érvénytelen vagy lejárt refresh token.",
+//     );
+//   }
+
+//   if (decoded.tokenType !== "refresh") {
+//     throw new AppError(
+//       401,
+//       "INVALID_REFRESH_TOKEN",
+//       "Server: Érvénytelen refresh token.",
+//     );
+//   }
+
+//   const tokenHash = hashToken(refreshToken);
+
+//   const client = await pool.connect();
+
+//   try {
+//     await client.query("BEGIN");
+
+//     // Meglévő, aktív refresh token keresése
+//     const tokenResult = await client.query(
+//       `
+//         SELECT id, user_id
+//         FROM refresh_tokens
+//         WHERE token_hash = $1
+//           AND user_id = $2
+//           AND revoked_at IS NULL
+//           AND expires_at > now()
+//         FOR UPDATE
+//       `,
+//       [tokenHash, decoded.sub],
+//     );
+
+//     if (tokenResult.rows.length === 0) {
+//       throw new AppError(
+//         401,
+//         "INVALID_REFRESH_TOKEN",
+//         "Server: A refresh token érvénytelen vagy visszavonták.",
+//       );
+//     }
+
+//     // Felhasználó keresése
+//     const userResult = await client.query(
+//       `
+//         SELECT id, name, email, role
+//         FROM users
+//         WHERE id = $1
+//       `,
+//       [decoded.sub],
+//     );
+
+//     if (userResult.rows.length === 0) {
+//       throw new AppError(
+//         401,
+//         "USER_NOT_FOUND",
+//         "Server: A felhasználó nem található.",
+//       );
+//     }
+
+//     const user = userResult.rows[0];
+//     const tokenID = tokenResult.rows[0].id;
+
+//     // Régi refresh token visszavonása
+//     await client.query(
+//       `
+//         UPDATE refresh_tokens
+//         SET revoked_at = now()
+//         WHERE id = $1
+//       `,
+//       [tokenID],
+//     );
+
+//     // Új tokenpár létrehozása és mentése
+//     const tokens = await createTokenPair(client, user);
+
+//     await client.query("COMMIT");
+
+//     return {
+//       user,
+//       ...tokens,
+//     };
+//   } catch (error) {
+//     await client.query("ROLLBACK");
+//     throw error;
+//   } finally {
+//     client.release();
+//   }
+// };
+
 const refresh = async (refreshToken) => {
   if (!refreshToken) {
     throw new AppError(
@@ -181,79 +290,41 @@ const refresh = async (refreshToken) => {
 
   const tokenHash = hashToken(refreshToken);
 
-  const client = await pool.connect();
+  // Meglévő, aktív refresh token és felhasználó keresése
+  const result = await pool.query(
+    `
+      SELECT
+        users.id,
+        users.name,
+        users.email,
+        users.role
+      FROM refresh_tokens
+      INNER JOIN users ON users.id = refresh_tokens.user_id
+      WHERE refresh_tokens.token_hash = $1
+        AND refresh_tokens.user_id = $2
+        AND refresh_tokens.revoked_at IS NULL
+        AND refresh_tokens.expires_at > now()
+    `,
+    [tokenHash, decoded.sub],
+  );
 
-  try {
-    await client.query("BEGIN");
-
-    // Meglévő, aktív refresh token keresése
-    const tokenResult = await client.query(
-      `
-        SELECT id, user_id
-        FROM refresh_tokens
-        WHERE token_hash = $1
-          AND user_id = $2
-          AND revoked_at IS NULL
-          AND expires_at > now()
-        FOR UPDATE
-      `,
-      [tokenHash, decoded.sub],
+  if (result.rows.length === 0) {
+    throw new AppError(
+      401,
+      "INVALID_REFRESH_TOKEN",
+      "Server: A refresh token érvénytelen vagy visszavonták.",
     );
-
-    if (tokenResult.rows.length === 0) {
-      throw new AppError(
-        401,
-        "INVALID_REFRESH_TOKEN",
-        "Server: A refresh token érvénytelen vagy visszavonták.",
-      );
-    }
-
-    // Felhasználó keresése
-    const userResult = await client.query(
-      `
-        SELECT id, name, email, role
-        FROM users
-        WHERE id = $1
-      `,
-      [decoded.sub],
-    );
-
-    if (userResult.rows.length === 0) {
-      throw new AppError(
-        401,
-        "USER_NOT_FOUND",
-        "Server: A felhasználó nem található.",
-      );
-    }
-
-    const user = userResult.rows[0];
-    const tokenID = tokenResult.rows[0].id;
-
-    // Régi refresh token visszavonása
-    await client.query(
-      `
-        UPDATE refresh_tokens
-        SET revoked_at = now()
-        WHERE id = $1
-      `,
-      [tokenID],
-    );
-
-    // Új tokenpár létrehozása és mentése
-    const tokens = await createTokenPair(client, user);
-
-    await client.query("COMMIT");
-
-    return {
-      user,
-      ...tokens,
-    };
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
   }
+
+  const user = result.rows[0];
+
+  // Csak új access token generálása
+  const accessToken = generateAccessToken(user);
+
+  return {
+    user,
+    accessToken,
+  };
 };
 
 const logout = async (refreshToken) => {

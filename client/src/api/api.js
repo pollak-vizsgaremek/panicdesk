@@ -79,9 +79,15 @@ const apiFetch = async (endpoint, options = {}) => {
 
     if (refreshed) {
       response = await apiFetch(endpoint, {
-        ...fetchOptions,
+        // ...fetchOptions,
+        ...options,
         _retry: true,
       });
+    }
+
+    if (response.status === 401) {
+      setAccessToken(null);
+      window.dispatchEvent(new Event("auth:expired"));
     }
   }
 

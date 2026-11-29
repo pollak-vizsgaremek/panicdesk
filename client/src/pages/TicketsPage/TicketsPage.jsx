@@ -1,11 +1,11 @@
 import { Link } from "react-router";
-import { useEffect, useState } from "react";
-import { apiFetch } from "../../api/api.js";
+import useFetch from "../../hooks/useFetch.js";
+import PageHeader from "../../components/PageHeader/PageHeader";
+import StatusBadge from "../../components/StatusBadge/StatusBadge";
+
 import { IoTicketOutline } from "react-icons/io5";
 import { IoIosArrowForward } from "react-icons/io";
 import { IoIosArrowBack } from "react-icons/io";
-import PageHeader from "../../components/PageHeader/PageHeader";
-import StatusBadge from "../../components/StatusBadge/StatusBadge";
 import styles from "./TicketsPage.module.css";
 
 const statusMap = {
@@ -16,95 +16,18 @@ const statusMap = {
 };
 
 export default function TicketsPage() {
-  const [tickets, setTickets] = useState([]);
-  const [isTicketsFetching, setIsTicketsFetching] = useState(false);
-
-  const [categories, setCategories] = useState([]);
-  const [isCategoriesFetching, setIsCategoriesFetching] = useState(false);
-
-  const [priorities, setPriorities] = useState([]);
-  const [isPrioritiesFetching, setIsPrioritiesFetching] = useState(false);
-
-  // TICKETS FETCHING
-  useEffect(() => {
-    const fetchTickets = async () => {
-      setIsTicketsFetching(true);
-
-      try {
-        const response = await apiFetch("/tickets");
-
-        if (!response.ok) {
-          throw new Error(
-            `Nem sikerült lekérni a jegyeket: ${response.status}`,
-          );
-        }
-
-        const data = await response.json();
-
-        setTickets(data);
-        setIsTicketsFetching(false);
-      } catch (error) {
-        console.error(error);
-        setIsTicketsFetching(false);
-      }
-    };
-
-    fetchTickets();
-  }, []);
-
-  // CATEGORIES FETCHING
-  useEffect(() => {
-    const fetchCategories = async () => {
-      setIsCategoriesFetching(true);
-
-      try {
-        const response = await apiFetch("/categories");
-
-        if (!response.ok) {
-          throw new Error(
-            `Nem sikerült lekérni a kategóriákat: ${response.status}`,
-          );
-        }
-
-        const data = await response.json();
-
-        setCategories(data);
-        setIsCategoriesFetching(false);
-      } catch (error) {
-        console.error(error);
-        setIsCategoriesFetching(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
-  // PRIORITIES FETCHING
-  useEffect(() => {
-    const fetchPriorities = async () => {
-      setIsTicketsFetching(true);
-
-      try {
-        const response = await apiFetch("/priorities");
-
-        if (!response.ok) {
-          throw new Error(
-            `Nem sikerült lekérni a prioritásokat: ${response.status}`,
-          );
-        }
-
-        const data = await response.json();
-
-        setPriorities(data);
-        setIsPrioritiesFetching(false);
-      } catch (error) {
-        console.error(error);
-        setIsPrioritiesFetching(false);
-      }
-    };
-
-    fetchPriorities();
-  }, []);
+  const { data: tickets, isFetching: isTicketsFetching } = useFetch(
+    "/tickets",
+    "Nem sikerült lekérni a jegyeket",
+  );
+  const { data: categories, isFetching: isCategoriesFetching } = useFetch(
+    "/categories",
+    "Nem sikerült lekérni a kategóriákat",
+  );
+  const { data: priorities, isFetching: isPrioritiesFetching } = useFetch(
+    "/priorities",
+    "Nem sikerült lekérni a prioritásokat",
+  );
 
   return (
     <>

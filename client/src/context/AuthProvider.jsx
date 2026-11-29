@@ -25,7 +25,7 @@ export default function AuthProvider({ children }) {
           setUser(data.user);
         }
       } catch (error) {
-        console.error("Session restore error:", error);
+        console.error("Client: Session restore error:", error);
         setAccessToken(null);
         setUser(null);
       } finally {
@@ -67,7 +67,7 @@ export default function AuthProvider({ children }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Sikertelen regisztráció");
+      throw new Error(data.message || "Client: Sikertelen regisztráció");
     }
 
     setAccessToken(data.accessToken);
@@ -91,7 +91,7 @@ export default function AuthProvider({ children }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Sikertelen bejelentkezés");
+      throw new Error(data.message || "Client: Sikertelen bejelentkezés");
     }
 
     setAccessToken(data.accessToken);
@@ -122,7 +122,7 @@ export default function AuthProvider({ children }) {
     logout,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext value={value}>{children}</AuthContext>;
 }
 
 ////////////////////////////////////////////////////////////////////////
