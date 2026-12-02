@@ -80,6 +80,7 @@ const findAllTickets = async ({ userId, role }) => {
   //   [role, userId],
   // );
   // return results.rows;
+
   const baseQuery = `
     SELECT
       tickets.id,
@@ -125,7 +126,43 @@ const findAllTickets = async ({ userId, role }) => {
   return results.rows;
 };
 
-// const findTicketById = async () => {};
+const findTicketById = async (ticketId) => {
+  const result = await pool.query(
+    `
+      SELECT
+      tickets.id,
+      tickets.title,
+      tickets.description,
+      tickets.status,
+      tickets.created_at,
+      tickets.updated_at,
+      tickets.user_id,
+
+      categories.id AS category_id,
+      categories.name AS category_name,
+
+      priorities.id AS priority_id,
+      priorities.name AS priority_name,
+      priorities.level AS priority_level,
+
+      users.name AS user_name
+
+      FROM tickets
+      INNER JOIN categories ON categories.id = tickets.category_id
+      INNER JOIN priorities ON priorities.id = tickets.priority_id
+      INNER JOIN users ON users.id = tickets.user_id
+
+      WHERE tickets.id = $1
+    `,
+    [ticketId],
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+};
 
 const createTicket = async ({
   title,
@@ -178,17 +215,44 @@ const createTicket = async ({
   return ticketResult.rows[0];
 };
 
-const updateTicketCategory = async () => {};
+const updateTicketStatus = async (ticketId, ticketStatus) => {
+  const result = await pool.query(
+    `
+      UPDATE tickets
+      SET status = $1
+      WHERE id = $2
+      RETURNING *
+    `,
+    [ticketStatus, ticketId],
+  );
 
-const updateTicketPriority = async () => {};
+  if (result.rowCount === 0) {
+    return null;
+  }
 
-const deleteTicket = async () => {};
+  return result.rows[0];
+};
+
+const deleteTicket = async (ticketId) => {
+  const result = await pool.query(
+    `
+      DELETE
+      FROM tickets
+      WHERE id = $1
+      RETURNING id, title, description
+    `,
+    [ticketId],
+  );
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return result.rows[0];
+};
 
 export default {
   findAllTickets,
-  // findTicketById,
+  findTicketById,
   createTicket,
-  updateTicketCategory,
-  updateTicketPriority,
+  updateTicketStatus,
   deleteTicket,
 };

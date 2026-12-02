@@ -1,5 +1,6 @@
 .statusBar {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 4rem;
 }
@@ -7,10 +8,11 @@
 .statusActions {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
 }
 
-.statusActions form select {
+.statusActions div select {
   background-color: var(--color-white);
   color: var(--color-text-primary);
   font-size: 1.4rem;

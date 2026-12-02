@@ -4,7 +4,9 @@ import { apiFetch } from "../api/api.js";
 export default function useFetch(
   url,
   errorMessage = "Nem sikerült lekérni az adatokat",
+  // initialValue = [],
 ) {
+  // const [data, setData] = useState(initialValue);
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 

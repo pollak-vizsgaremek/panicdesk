@@ -20,7 +20,33 @@ const getAllTickets = async (req, res) => {
   }
 };
 
-// const getTicketById = async (req, res) => {};
+const getTicketById = async (req, res) => {
+  const { id } = req.params;
+
+  if (!id) {
+    return res.status(400).json({
+      message: "Server: Minden mező kitöltése kötelező",
+    });
+  }
+
+  try {
+    const ticket = await ticketService.findTicketById(id);
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Server: A jegy nem található",
+      });
+    }
+
+    res.status(200).json(ticket);
+  } catch (error) {
+    console.error("Server: Hiba történt a jegy lekérdezésekor:", error);
+
+    res.status(500).json({
+      message: "Server: Nem sikerült lekérni a hibajegyet",
+    });
+  }
+};
 
 const createTicket = async (req, res) => {
   const { title, description, categoryId, priorityId } = req.body;
@@ -60,17 +86,67 @@ const createTicket = async (req, res) => {
   }
 };
 
-const updateTicketCategory = async (req, res) => {};
+const updateTicketStatus = async (req, res) => {
+  const ticketId = req.params.id;
+  const ticketStatus = req.body.status;
 
-const updateTicketPriority = async (req, res) => {};
+  if (!ticketId || !ticketStatus) {
+    return res.status(400).json({
+      message: "Server: Hiányzó adatok",
+    });
+  }
 
-const deleteTicket = async (req, res) => {};
+  try {
+    const ticket = await ticketService.updateTicketStatus(
+      ticketId,
+      ticketStatus,
+    );
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Server: A ticket nem található",
+      });
+    }
+
+    res.status(200).json(ticket);
+  } catch (error) {
+    console.error(
+      "Server: Hiba történt a ticket státusz megváltoztatásánál:",
+      error,
+    );
+    res.status(500).json({
+      message: "Server: Adatbázis-hiba történt",
+    });
+  }
+};
+
+const deleteTicket = async (req, res) => {
+  const { id } = req.params;
+  if (!id) {
+    return res.status(400).json({
+      message: "Server: Hiányzó ticket azonosító",
+    });
+  }
+  try {
+    const ticket = await ticketService.deleteTicket(id);
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Server: A ticket nem található",
+      });
+    }
+    res.status(200).json(ticket);
+  } catch (error) {
+    console.error("Server: Hiba történt a ticket törlésekor:", error);
+    res.status(500).json({
+      message: "Server: Adatbázis-hiba történt",
+    });
+  }
+};
 
 export default {
   getAllTickets,
-  // getTicketById,
+  getTicketById,
   createTicket,
-  updateTicketCategory,
-  updateTicketPriority,
+  updateTicketStatus,
   deleteTicket,
 };

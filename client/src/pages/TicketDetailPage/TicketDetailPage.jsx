@@ -1,14 +1,105 @@
-import { IoArrowUndoOutline } from "react-icons/io5";
+import { useNavigate, useParams } from "react-router";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import StatusBadge from "../../components/StatusBadge/StatusBadge";
+
+import { IoArrowUndoOutline } from "react-icons/io5";
 import styles from "./TicketDetailPage.module.css";
+import { apiFetch } from "../../api/api";
+import { useEffect, useState } from "react";
+
+const statusMap = {
+  OPEN: "open",
+  IN_PROGRESS: "in_progress",
+  RESOLVED: "resolved",
+  CLOSED: "closed",
+};
 
 export default function TicketDetailPage() {
+  const { id: ticketId } = useParams();
+  const navigate = useNavigate();
+
+  const [ticket, setTicket] = useState(null);
+  const [ticketStatus, setTicketStatus] = useState();
+  const [isTicketFetching, setIsTicketFetching] = useState(false);
+
+  useEffect(() => {
+    const fetchTicket = async () => {
+      setIsTicketFetching(true);
+
+      try {
+        const response = await apiFetch(`/tickets/id/${ticketId}`);
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni a ticketet: ${response.status}`,
+          );
+        }
+
+        const data = await response.json();
+
+        setTicket(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsTicketFetching(false);
+      }
+    };
+
+    fetchTicket();
+  }, [ticketId, ticketStatus]);
+
+  const handleStatusChange = async (ticketId, newStatus) => {
+    try {
+      const response = await apiFetch(`/tickets/id/${ticketId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Nem sikerült módosítani a ticket státuszt: ${response.status}`,
+        );
+      }
+
+      const updatedStatus = await response.json();
+      setTicketStatus(updatedStatus.status);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDelete = async (ticketId) => {
+    if (!window.confirm("Biztosan törlöd ezt a felhasználót?")) return;
+
+    try {
+      const response = await apiFetch(`/tickets/id/${ticketId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Nem sikerült törölni a jegyet: ${response.status}`);
+      }
+
+      navigate("/jegyek");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  if (isTicketFetching) {
+    return <div>Hibajegy betöltése</div>;
+  }
+
+  if (!ticket || !ticket.id) {
+    return <p>Nem található a hibajegy.</p>;
+  }
+
   return (
     <>
       <PageHeader
         eyebrow="Hibajegy"
-        title="Monitor cseréje"
+        title={ticket.title}
         description="Kövesd a bejelentett problémát."
         linkText="Vissza a jegyekhez"
         linkTo="/jegyek"
@@ -16,45 +107,51 @@ export default function TicketDetailPage() {
       />
 
       <div className={styles.statusBar}>
-        <StatusBadge status="open" />
+        <StatusBadge status={statusMap[ticket.status]} />
 
         <div className={styles.statusActions}>
-          <form>
-            <select>
-              <option value="">Nyitott</option>
-              <option value="">Folyamatban</option>
-              <option value="">Megoldva</option>
-              <option value="">Lezárva</option>
+          <div>
+            <select
+              aria-label="Status"
+              value={ticket.status}
+              onChange={(e) => handleStatusChange(ticket.id, e.target.value)}
+            >
+              <option value="OPEN">Nyitott</option>
+              <option value="IN_PROGRESS">Folyamatban</option>
+              <option value="RESOLVED">Megoldva</option>
+              <option value="CLOSED">Lezárva</option>
             </select>
-          </form>
+          </div>
 
-          <button type="submit">Törlés</button>
+          <button type="button" onClick={() => handleDelete(ticket.id)}>
+            Törlés
+          </button>
         </div>
       </div>
 
       <div className={styles.descriptionBar}>
-        <p>A második monitor képe időnként elsötétül.</p>
+        <p>{ticket.description}</p>
       </div>
 
       <div className={styles.detailInfo}>
         <div>
           <p>Kategória</p>
-          <span>Hardver</span>
+          <span>{ticket.category_name}</span>
         </div>
 
         <div>
           <p>Prioritás</p>
-          <span>Sürgős</span>
+          <span>{ticket.priority_name}</span>
         </div>
 
         <div>
           <p>Létrehozta</p>
-          <span>Molnár Tamás</span>
+          <span>{ticket.user_name}</span>
         </div>
 
         <div>
           <p>Létrehozva</p>
-          <span>2026. 10. 19. 10:24</span>
+          <span>{ticket.created_at}</span>
         </div>
       </div>
 
