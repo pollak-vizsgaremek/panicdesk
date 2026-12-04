@@ -10,7 +10,11 @@ const getAllTickets = async (req, res) => {
       role,
     });
 
-    res.status(200).json(tickets);
+    // res.status(200).json(tickets);
+    res.status(200).json({
+      message: "Server: Sikeresen lekérted a jegyeket.",
+      data: tickets,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a jegyek lekérdezésekor:", error);
 
@@ -38,7 +42,10 @@ const getTicketById = async (req, res) => {
       });
     }
 
-    res.status(200).json(ticket);
+    res.status(200).json({
+      message: "Server: Sikeresen lekérted a jegyet.",
+      data: ticket,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a jegy lekérdezésekor:", error);
 
@@ -76,7 +83,11 @@ const createTicket = async (req, res) => {
     //   });
     // }
 
-    res.status(201).json(ticket);
+    // res.status(201).json(ticket);
+    res.status(200).json({
+      message: "Server: Sikeresen létrehoztad a jegyet.",
+      data: ticket,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a jegy létrehozásakor:", error);
 
@@ -108,7 +119,10 @@ const updateTicketStatus = async (req, res) => {
       });
     }
 
-    res.status(200).json(ticket);
+    res.status(200).json({
+      message: "Server: Sikeresen megváltoztattad a jegy státuszát.",
+      data: ticket,
+    });
   } catch (error) {
     console.error(
       "Server: Hiba történt a ticket státusz megváltoztatásánál:",
@@ -134,7 +148,11 @@ const deleteTicket = async (req, res) => {
         message: "Server: A ticket nem található",
       });
     }
-    res.status(200).json(ticket);
+
+    res.status(200).json({
+      message: "Server: Sikeresen törölted a jegyet.",
+      data: ticket,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a ticket törlésekor:", error);
     res.status(500).json({

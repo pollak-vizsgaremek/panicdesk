@@ -35,9 +35,9 @@ export default function TicketDetailPage() {
           );
         }
 
-        const data = await response.json();
+        const result = await response.json();
 
-        setTicket(data);
+        setTicket(result.data);
       } catch (error) {
         console.error(error);
       } finally {
@@ -62,8 +62,8 @@ export default function TicketDetailPage() {
         );
       }
 
-      const updatedStatus = await response.json();
-      setTicketStatus(updatedStatus.status);
+      const result = await response.json();
+      setTicketStatus(result.data.status);
     } catch (error) {
       console.error(error);
     }

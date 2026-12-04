@@ -1,6 +1,10 @@
 import { useState } from "react";
 import useResource from "../../hooks/useResource.js";
 import PageHeader from "../../components/PageHeader/PageHeader";
+import {
+  validateCategory,
+  validatePriority,
+} from "./AdminDashboardPage.validation.js";
 
 import { FaUsers } from "react-icons/fa";
 import styles from "./AdminDashboardPage.module.css";
@@ -12,6 +16,7 @@ export default function AdminDashboardPage() {
     remove: "Nem sikerült törölni a kategóriákat",
   });
   const [newCategory, setNewCategory] = useState("");
+  const [categoryErrors, setCategoryErrors] = useState({});
 
   const priorities = useResource("/priorities", {
     fetch: "Nem sikerült lekérni a prioritásokat",
@@ -20,27 +25,45 @@ export default function AdminDashboardPage() {
   });
   const [newPriorityName, setNewPriorityName] = useState("");
   const [newPriorityLevel, setNewPriorityLevel] = useState("");
+  const [priorityErrors, setPriorityErrors] = useState({});
 
   const handleAddCategory = async () => {
-    if (!newCategory) return;
+    const newClientErrors = validateCategory(newCategory);
+
+    setCategoryErrors(newClientErrors);
+
+    if (Object.keys(newClientErrors).length > 0) {
+      return;
+    }
+
     const ok = await categories.add({ categoryName: newCategory });
+
     if (ok) setNewCategory("");
   };
 
   const handleDeleteCategory = async (id) => {
     if (!window.confirm("Biztosan törlöd ezt a kategóriát?")) return;
-    categories.remove(id);
+    await categories.remove(id);
   };
 
   const handleAddPriority = async () => {
-    const level = Number(newPriorityLevel);
+    const newClientErrors = validatePriority({
+      priorityName: newPriorityName,
+      priorityLevel: Number(newPriorityLevel),
+    });
 
-    if (!newPriorityName || !Number.isInteger(level) || level < 1 || level > 9)
+    setPriorityErrors(newClientErrors);
+
+    if (Object.keys(newClientErrors).length > 0) {
+      // ezt töröld, ha tesztelni akarod a szerverről jövő errort is
       return;
+    }
+
     const ok = await priorities.add({
       priorityName: newPriorityName,
-      priorityLevel: level,
+      priorityLevel: Number(newPriorityLevel),
     });
+
     if (ok) {
       setNewPriorityName("");
       setNewPriorityLevel("");
@@ -49,7 +72,7 @@ export default function AdminDashboardPage() {
 
   const handleDeletePriority = async (id) => {
     if (!window.confirm("Biztosan törlöd ezt a prioritást?")) return;
-    priorities.remove(id);
+    await priorities.remove(id);
   };
 
   // const [categoryIsFetching, setCategoryIsFetching] = useState(false);
@@ -309,10 +332,17 @@ export default function AdminDashboardPage() {
                 type="text"
                 placeholder="Új kategória"
                 value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
+                onChange={(e) => {
+                  setNewCategory(e.target.value);
+                  setCategoryErrors({});
+                }}
               />
               <button type="submit">Hozzáadás</button>
             </div>
+
+            {categoryErrors.categoryName && (
+              <p className={styles.fieldError}>{categoryErrors.categoryName}</p>
+            )}
           </form>
 
           {!categories.isLoading && categories.items.length > 0 && (
@@ -348,7 +378,10 @@ export default function AdminDashboardPage() {
                 type="text"
                 placeholder="Új prioritás"
                 value={newPriorityName}
-                onChange={(e) => setNewPriorityName(e.target.value)}
+                onChange={(e) => {
+                  setNewPriorityName(e.target.value);
+                  setPriorityErrors({});
+                }}
               />
               <input
                 id="priorityLevel"
@@ -356,10 +389,23 @@ export default function AdminDashboardPage() {
                 type="text"
                 placeholder="1-9"
                 value={newPriorityLevel}
-                onChange={(e) => setNewPriorityLevel(e.target.value)}
+                onChange={(e) => {
+                  setNewPriorityLevel(e.target.value);
+                  setPriorityErrors({});
+                }}
               />
               <button type="submit">Hozzáadás</button>
             </div>
+
+            {priorityErrors.priorityName && (
+              <p className={styles.fieldError}>{priorityErrors.priorityName}</p>
+            )}
+
+            {priorityErrors.priorityLevel && (
+              <p className={styles.fieldError}>
+                {priorityErrors.priorityLevel}
+              </p>
+            )}
           </form>
 
           {!priorities.isLoading && priorities.items.length > 0 && (

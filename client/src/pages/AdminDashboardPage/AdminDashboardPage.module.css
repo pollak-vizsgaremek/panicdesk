@@ -96,3 +96,9 @@
   border-radius: 8px;
   padding: 0.9rem 1rem;
 }
+
+.fieldError {
+  color: var(--color-danger);
+  font-size: 1.2rem;
+  margin-top: 0.5rem;
+}

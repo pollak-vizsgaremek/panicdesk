@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   // const [sessionMessage] = useState(location.state?.message || "");
-  const sessionMessage = location.state?.message || "";
+  // const sessionMessage = location.state?.message || "";
 
   const handleChange = (event) => {
     setForm({
@@ -61,8 +61,12 @@ export default function LoginPage() {
 
       navigate(redirectTo, { replace: true });
     } catch (error) {
+      // console.error(error);
+      // setError(error.message || "Client: Nem sikerült elérni a szervert");
       console.error(error);
-      setError(error.message || "Client: Nem sikerült elérni a szervert");
+
+      setError(error.message || "Client: Nem sikerült elérni a szervert.");
+      setErrors(error.errors || {});
     } finally {
       setLoading(false);
     }
@@ -133,9 +137,9 @@ export default function LoginPage() {
             </p>
           )}
 
-          {sessionMessage && (
+          {/* {sessionMessage && (
             <p className={styles.formError}>{sessionMessage}</p>
-          )}
+          )} */}
 
           <button type="submit" disabled={loading}>
             {loading ? "Folyamatban" : "Bejelentkezés"}

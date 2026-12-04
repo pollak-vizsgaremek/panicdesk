@@ -26,7 +26,7 @@ export default function useFetch(
         const result = await response.json();
 
         if (!ignore) {
-          setData(result);
+          setData(result.data);
         }
       } catch (error) {
         console.error(error);

@@ -33,7 +33,7 @@ const saveRefreshToken = async (client, userId, refreshToken) => {
   );
 };
 
-// Új acces és refresh tokenek létrehozása
+// Új access és refresh tokenek létrehozása
 const createTokenPair = async (client, user) => {
   const accessToken = generateAccessToken(user);
   const refreshToken = generateRefreshToken(user);

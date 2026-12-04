@@ -40,7 +40,7 @@ export default function RegisterPage() {
 
     if (Object.keys(newClientErrors).length > 0) {
       // ezt töröld, ha tesztelni akarod a szerverről jövő errort is
-      return;
+      // return;
     }
 
     setLoading(true);
@@ -55,8 +55,13 @@ export default function RegisterPage() {
 
       navigate("/");
     } catch (error) {
+      // console.error(error);
+
+      // setError(error.message || "Client: Nem sikerült elérni a szervert");
       console.error(error);
-      setError(error.message || "Client: Nem sikerült elérni a szervert");
+
+      setError(error.message || "Client: Nem sikerült elérni a szervert.");
+      setErrors(error.errors || {});
     } finally {
       setLoading(false);
     }

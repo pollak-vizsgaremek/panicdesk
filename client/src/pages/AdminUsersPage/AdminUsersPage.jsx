@@ -37,9 +37,9 @@ export default function AdminUsersPage() {
           );
         }
 
-        const data = await response.json();
+        const result = await response.json();
 
-        setUsers(data);
+        setUsers(result.data);
         setIsFetching(false);
       } catch (error) {
         console.error(error);
@@ -66,11 +66,11 @@ export default function AdminUsersPage() {
         );
       }
 
-      const updatedUser = await response.json();
+      const result = await response.json();
 
       // a backend által visszaadott user-rel cseréljük le a listában
       setUsers((prev) =>
-        prev.map((user) => (user.id === userId ? updatedUser : user)),
+        prev.map((user) => (user.id === userId ? result.data : user)),
       );
     } catch (error) {
       console.error(error);

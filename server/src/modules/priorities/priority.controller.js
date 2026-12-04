@@ -1,10 +1,15 @@
 import priorityService from "./priority.service.js";
+import { validatePriority } from "./priority.validation.js";
 
 const getAllPriorities = async (_req, res) => {
   try {
     const priorities = await priorityService.findAllPriorities();
 
-    res.status(200).json(priorities);
+    // res.status(200).json(priorities);
+    res.status(200).json({
+      message: "Server: Sikeresen lekérted a prioritásokat.",
+      data: priorities,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a prioritások lekérdezésekor:", error);
 
@@ -17,11 +22,17 @@ const getAllPriorities = async (_req, res) => {
 const createPriority = async (req, res) => {
   const { priorityName, priorityLevel } = req.body;
 
-  if (!priorityName || !priorityLevel) {
-    return res.status(400).json({
-      message: "Server: Hiányzó priority adatok",
-    });
+  const errors = validatePriority({ priorityName, priorityLevel });
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors });
   }
+
+  // if (!priorityName || !priorityLevel) {
+  //   return res.status(400).json({
+  //     message: "Server: Hiányzó priority adatok",
+  //   });
+  // }
 
   try {
     const priority = await priorityService.createPriority({
@@ -35,7 +46,10 @@ const createPriority = async (req, res) => {
       });
     }
 
-    res.status(201).json(priority);
+    res.status(201).json({
+      message: "Server: Sikeresen létrehoztad a prioritást.",
+      data: priority,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a priority létrehozásakor:", error);
 
@@ -63,7 +77,10 @@ const deletePriority = async (req, res) => {
       });
     }
 
-    res.status(200).json(priority);
+    res.status(200).json({
+      message: "Server: Sikeresen törölted a prioritást.",
+      data: priority,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a priority törlésekor:", error);
 

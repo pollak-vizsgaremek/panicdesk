@@ -45,7 +45,7 @@ const authenticate = (req, _res, next) => {
     next();
   } catch (error) {
     const code = (error.name = "TokenExpiredError"
-      ? "TOKEN_EXPIRD"
+      ? "TOKEN_EXPIRED"
       : "INVALID_TOKEN");
 
     next(

@@ -7,7 +7,10 @@ const getAllUsers = async (req, res) => {
   try {
     const users = await userService.findAllUsers({ name, role });
 
-    res.status(200).json(users);
+    res.status(200).json({
+      message: "Server: Sikeresen lekérted a felhasználókat.",
+      data: users,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a felhasználók lekérdezésekor:", error);
 
@@ -35,7 +38,10 @@ const getUserById = async (req, res) => {
       });
     }
 
-    res.status(200).json(user);
+    res.status(200).json({
+      message: "Server: Sikeresen lekérted a felhasználót.",
+      data: user,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a felhasználók lekérdezésekor:", error);
 
@@ -64,7 +70,10 @@ const updateUserRole = async (req, res) => {
       });
     }
 
-    res.status(200).json(user);
+    res.status(200).json({
+      message: "Server: Sikeresen megváltoztattad a felhasználó role-ját.",
+      data: user,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a felhasználó módosításánál:", error);
 
@@ -92,7 +101,10 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    res.status(200).json(user);
+    res.status(200).json({
+      message: "Server: Sikeresen törölted a felhasználót.",
+      data: user,
+    });
   } catch (error) {
     console.error("Server: Hiba történt a felhasználó törlésekor:", error);
 

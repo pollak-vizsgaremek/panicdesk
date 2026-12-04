@@ -1,14 +1,11 @@
 import pool from "../../config/database.js";
 
-const CATEGORY_SELECT_FIELDS = `
-  id,
-  name
-`;
-
 const findAllCategories = async () => {
   const results = await pool.query(
     `
-      SELECT ${CATEGORY_SELECT_FIELDS}
+      SELECT
+        id,
+        name
       FROM categories
     `,
   );

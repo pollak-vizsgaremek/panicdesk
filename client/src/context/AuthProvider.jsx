@@ -67,7 +67,12 @@ export default function AuthProvider({ children }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Client: Sikertelen regisztráció");
+      // throw new Error(data.message || "Client: Sikertelen regisztráció");
+      const error = new Error(data.message || "Sikertelen regisztráció.");
+
+      error.errors = data.errors || {};
+
+      throw error;
     }
 
     setAccessToken(data.accessToken);
@@ -91,7 +96,12 @@ export default function AuthProvider({ children }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Client: Sikertelen bejelentkezés");
+      // throw new Error(data.message || "Client: Sikertelen bejelentkezés");
+      const error = new Error(data.message || "Sikertelen bejelentkezés.");
+
+      error.errors = data.errors || {};
+
+      throw error;
     }
 
     setAccessToken(data.accessToken);

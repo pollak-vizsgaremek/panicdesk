@@ -20,11 +20,11 @@ export default function useResource(path, messages) {
         throw new Error(`${messages.add}: ${response.status}`);
       }
 
-      const created = await response.json();
+      const result = await response.json();
 
       // Hozzáadásnál:
-      // A [...prev, created] azt jelenti: "vedd a régi lista összes elemét (...prev), és tedd mögé az újat (created)"
-      setItems((prev) => [...prev, created]);
+      // A [...prev, result] azt jelenti: "vedd a régi lista összes elemét (...prev), és tedd mögé az újat (result)"
+      setItems((prev) => [...prev, result.data]);
 
       return true;
     } catch (error) {

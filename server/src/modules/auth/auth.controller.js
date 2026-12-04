@@ -8,7 +8,7 @@ const REFRESH_COOKIE_NAME = "refreshToken";
 const getRefreshCookieOptions = () => {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production", // false
+    secure: process.env.NODE_ENV === "production", // NODE_ENV: development - false
     sameSite: process.env.COOKIE_SAME_SITE || "lax",
     path: "/",
   };
@@ -45,13 +45,13 @@ const register = async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Server: Sikeres regisztráció",
+      message: "Server: Sikeres regisztráció.",
       user: user,
     });
   } catch (error) {
     // terminálba írja
     console.error(
-      "Server: Hiba történt a felhasználó regisztrációjánál",
+      "Server: Hiba történt a felhasználó regisztrációjánál:",
       error,
     );
 
@@ -59,10 +59,8 @@ const register = async (req, res) => {
     res.status(error.statusCode || 500).json({
       message: error.statusCode
         ? error.message
-        : "Server: Adatbázis-hiba történt",
+        : "Server: Adatbázis-hiba történt.",
     });
-
-    // next(error);
   }
 };
 
@@ -83,14 +81,14 @@ const login = async (req, res) => {
 
     if (!result) {
       return res.status(401).json({
-        message: "Server: Hibás email vagy jelszó",
+        message: "Server: Hibás email cím vagy jelszó.",
       });
     }
 
     setRefreshCookie(res, result.refreshToken);
 
     res.status(200).json({
-      message: "Server: Sikeres bejelentkezés",
+      message: "Server: Sikeres bejelentkezés.",
       user: result.user,
       accessToken: result.accessToken,
     });
@@ -101,9 +99,8 @@ const login = async (req, res) => {
     );
 
     res.status(500).json({
-      message: "Server: Adatbázis-hiba történt",
+      message: "Server: Adatbázis-hiba történt.",
     });
-    // next(error);
   }
 };
 
@@ -113,6 +110,7 @@ const refresh = async (req, res, next) => {
   try {
     const result = await authService.refresh(refreshToken);
 
+    // Oldal frissítésekor új tokeneket generál és kidob az oldal, ez most nem kell
     // setRefreshCookie(res, result.refreshToken);
 
     res.status(200).json({

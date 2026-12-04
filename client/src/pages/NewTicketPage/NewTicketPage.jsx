@@ -45,13 +45,15 @@ export default function NewTicketPage() {
         }),
       });
 
-      const data = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Nem sikerült létrehozni a hibajegyet");
+        throw new Error(
+          result.data.message || "Nem sikerült létrehozni a hibajegyet",
+        );
       }
 
-      navigate(`/jegyek/${data.id}`);
+      navigate(`/jegyek/${result.data.id}`);
     } catch (error) {
       console.error("Nem sikerült létrehozni a hibajegyet:", error);
     }

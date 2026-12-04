@@ -37,10 +37,13 @@ const refreshAccessToken = async () => {
       }
 
       const data = await response.json();
+      // const result = await response.json();
 
       setAccessToken(data.accessToken);
+      // setAccessToken(result.data.accessToken);
 
       return data;
+      // return result.data;
     } catch (error) {
       setAccessToken(null);
       window.dispatchEvent(new Event("auth:expired"));
