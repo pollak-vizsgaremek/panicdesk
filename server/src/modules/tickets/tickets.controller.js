@@ -10,7 +10,6 @@ const getAllTickets = async (req, res) => {
       role,
     });
 
-    // res.status(200).json(tickets);
     res.status(200).json({
       message: "Server: Sikeresen lekérted a jegyeket.",
       data: tickets,
@@ -60,7 +59,7 @@ const createTicket = async (req, res) => {
 
   if (!title || !description || !categoryId || !priorityId) {
     return res.status(400).json({
-      message: "Server: Minden mező kitöltése kötelező",
+      message: "Server: Minden mező kitöltése kötelező.",
     });
   }
 
@@ -136,16 +135,19 @@ const updateTicketStatus = async (req, res) => {
 
 const deleteTicket = async (req, res) => {
   const { id } = req.params;
+
   if (!id) {
     return res.status(400).json({
-      message: "Server: Hiányzó ticket azonosító",
+      message: "Server: Hiányzó ticket ID.",
     });
   }
+
   try {
     const ticket = await ticketService.deleteTicket(id);
+
     if (!ticket) {
       return res.status(404).json({
-        message: "Server: A ticket nem található",
+        message: "Server: A ticket nem található.",
       });
     }
 
@@ -156,7 +158,7 @@ const deleteTicket = async (req, res) => {
   } catch (error) {
     console.error("Server: Hiba történt a ticket törlésekor:", error);
     res.status(500).json({
-      message: "Server: Adatbázis-hiba történt",
+      message: "Server: Adatbázis-hiba történt.",
     });
   }
 };

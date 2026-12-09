@@ -243,9 +243,11 @@ const deleteTicket = async (ticketId) => {
     `,
     [ticketId],
   );
+
   if (result.rowCount === 0) {
     return null;
   }
+
   return result.rows[0];
 };
 

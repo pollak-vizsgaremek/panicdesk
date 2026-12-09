@@ -22,6 +22,62 @@ export default function TicketDetailPage() {
   const [ticketStatus, setTicketStatus] = useState();
   const [isTicketFetching, setIsTicketFetching] = useState(false);
 
+  const [messages, setMessages] = useState([]);
+  const [isMessagesFetching, setIsMessagesFetching] = useState(false);
+
+  const [form, setForm] = useState({
+    content: "",
+    // userId: "", // backend JWT alapján határozza meg
+  });
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      const response = await apiFetch("/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: form.content,
+          ticketId: ticketId,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Client: Hiba történt az üzenet létrehozásakor",
+        );
+      }
+
+      // Form ürítése
+      setForm({ content: "" });
+
+      // Üzenetek újratöltése
+      const messagesResponse = await apiFetch(`/messages/id/${ticketId}`);
+      const messagesResult = await messagesResponse.json();
+
+      if (!messagesResponse.ok) {
+        throw new Error("Nem sikerült frissíteni az üzeneteket.");
+      }
+
+      setMessages(messagesResult.data);
+    } catch (error) {
+      console.error("Nem sikerült létrehozni az üzenetet:", error);
+    }
+  };
+
+  // TICKET
   useEffect(() => {
     const fetchTicket = async () => {
       setIsTicketFetching(true);
@@ -48,6 +104,33 @@ export default function TicketDetailPage() {
     fetchTicket();
   }, [ticketId, ticketStatus]);
 
+  // MESSAGE(S)
+  useEffect(() => {
+    const fetchMessages = async () => {
+      setIsMessagesFetching(true);
+
+      try {
+        const response = await apiFetch(`/messages/id/${ticketId}`);
+
+        if (!response.ok) {
+          throw new Error(
+            `Nem sikerült lekérni az üzeneteket: ${response.status}`,
+          );
+        }
+
+        const result = await response.json();
+
+        setMessages(result.data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsMessagesFetching(false);
+      }
+    };
+
+    fetchMessages();
+  }, [ticketId]);
+
   const handleStatusChange = async (ticketId, newStatus) => {
     try {
       const response = await apiFetch(`/tickets/id/${ticketId}/status`, {
@@ -69,8 +152,8 @@ export default function TicketDetailPage() {
     }
   };
 
-  const handleDelete = async (ticketId) => {
-    if (!window.confirm("Biztosan törlöd ezt a felhasználót?")) return;
+  const handleDeleteTicket = async (ticketId) => {
+    if (!window.confirm("Biztosan törlöd ezt a jegyet?")) return;
 
     try {
       const response = await apiFetch(`/tickets/id/${ticketId}`, {
@@ -82,6 +165,24 @@ export default function TicketDetailPage() {
       }
 
       navigate("/jegyek");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDeleteMessage = async (messageId) => {
+    if (!window.confirm("Biztosan törlöd ezt az üzenetet?")) return;
+
+    try {
+      const response = await apiFetch(`/messages/id/${messageId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Nem sikerült törölni az üzenetet: ${response.status}`);
+      }
+
+      setMessages((prev) => prev.filter((message) => message.id !== messageId));
     } catch (error) {
       console.error(error);
     }
@@ -123,7 +224,7 @@ export default function TicketDetailPage() {
             </select>
           </div>
 
-          <button type="button" onClick={() => handleDelete(ticket.id)}>
+          <button type="button" onClick={() => handleDeleteTicket(ticket.id)}>
             Törlés
           </button>
         </div>
@@ -158,59 +259,53 @@ export default function TicketDetailPage() {
       <div className={styles.messagesSection}>
         <h2>Üzenetek</h2>
 
-        <div className={styles.closedTicketNotice}>
-          <p>
-            Ez a hibajegy le van zárva, ezért nem lehet új üzenetet küldeni.
-          </p>
-        </div>
-
-        <div className={styles.messagesList}>
-          <div className={styles.messageCard}>
-            <div className={styles.messageHeader}>
-              <p>Kovács Anna</p>
-              <span>2026. 10. 19 21:34</span>
-            </div>
-
-            <p className={styles.message}>
-              A hiba ma reggel jelentkezett először.
+        {ticket.status === "CLOSED" && (
+          <div className={styles.closedTicketNotice}>
+            <p>
+              Ez a hibajegy le van zárva, ezért nem lehet új üzenetet küldeni.
             </p>
           </div>
+        )}
 
-          <div className={styles.messageCard}>
-            <div className={styles.messageHeader}>
-              <p>Kovács Anna</p>
-              <span>2026. 10. 19 21:34</span>
+        {!isMessagesFetching && messages.length > 0 && (
+          <div className={styles.messagesList}>
+            {messages.map((message) => (
+              <div key={message.id} className={styles.messageCard}>
+                <div className={styles.messageHeader}>
+                  <p>{message.user_name}</p>
+                  <span>{message.created_at}</span>
+                </div>
+
+                <p className={styles.message}>{message.content}</p>
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteMessage(message.id)}
+                >
+                  Törlés
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {ticket.status !== "CLOSED" && (
+          <form className={styles.messageForm} onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="message">Új üzenet</label>
+              <textarea
+                id="message"
+                name="content"
+                rows={7}
+                placeholder="Írd ide az üzeneted..."
+                value={form.content}
+                onChange={handleChange}
+              />
             </div>
 
-            <p className={styles.message}>
-              A hiba ma reggel jelentkezett először.
-            </p>
-          </div>
-
-          <div className={styles.messageCard}>
-            <div className={styles.messageHeader}>
-              <p>Kovács Anna</p>
-              <span>2026. 10. 19 21:34</span>
-            </div>
-
-            <p className={styles.message}>
-              A hiba ma reggel jelentkezett először.
-            </p>
-          </div>
-        </div>
-
-        <form className={styles.messageForm}>
-          <div>
-            <label htmlFor="message">Új üzenet</label>
-            <textarea
-              id="message"
-              rows={7}
-              placeholder="Írd ide az üzeneted..."
-            />
-          </div>
-
-          <button>Üzenet küldése</button>
-        </form>
+            <button>Üzenet küldése</button>
+          </form>
+        )}
       </div>
     </>
   );

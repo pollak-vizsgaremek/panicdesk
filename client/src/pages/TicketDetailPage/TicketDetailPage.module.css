@@ -21,7 +21,8 @@
   border-radius: 10px;
 }
 
-.statusActions button {
+.statusActions button,
+.messageCard button {
   background-color: var(--color-white);
   color: var(--color-danger);
   font-size: 1.4rem;
@@ -100,6 +101,10 @@
 }
 
 .messageCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 16px;
@@ -124,7 +129,14 @@
 
 .message {
   color: var(--color-text-secondary);
-  margin-top: 2.2rem;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: pre-wrap;
+  min-width: 0;
+}
+
+.messageCard button {
+  align-self: flex-end;
 }
 
 .messageForm {
