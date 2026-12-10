@@ -4,10 +4,16 @@ const getAllTickets = async (req, res) => {
   const userId = req.user.id;
   const role = req.user.role;
 
+  const { title, status, category, priority } = req.query;
+
   try {
     const tickets = await ticketService.findAllTickets({
       userId,
       role,
+      title,
+      status,
+      category,
+      priority,
     });
 
     res.status(200).json({

@@ -1,6 +1,91 @@
 import pool from "../../config/database.js";
 
-const findAllTickets = async ({ userId, role }) => {
+const findAllTickets = async ({
+  userId,
+  role,
+  title,
+  status,
+  category,
+  priority,
+}) => {
+  const conditions = [];
+  const values = [];
+
+  // 1. Jogosultság szerinti szűrés
+  if (role !== "ADMIN") {
+    values.push(userId);
+    conditions.push(`tickets.user_id = $${values.length}`);
+  }
+
+  // 2. Cím szerinti szűrés
+  if (title?.trim()) {
+    values.push(`%${title.trim()}%`);
+    conditions.push(
+      `unaccent(tickets.title) ILIKE unaccent($${values.length})`,
+    );
+  }
+
+  // 3. Státusz szerinti szűrés
+  if (status) {
+    values.push(status);
+    conditions.push(`tickets.status = $${values.length}`);
+  }
+
+  // 4. Kategória szerinti szűrés
+  if (category) {
+    values.push(category);
+    conditions.push(`tickets.category_id = $${values.length}`);
+  }
+
+  // 5. Prioritás szerinti szűrés
+  if (priority) {
+    values.push(priority);
+    conditions.push(`tickets.priority_id = $${values.length}`);
+  }
+
+  const baseQuery = `
+    SELECT
+      tickets.id,
+      tickets.title,
+      tickets.description,
+      tickets.status,
+      tickets.created_at,
+      tickets.updated_at,
+      tickets.user_id,
+
+      categories.id AS category_id,
+      categories.name AS category_name,
+
+      priorities.id AS priority_id,
+      priorities.name AS priority_name,
+      priorities.level AS priority_level,
+
+      users.name AS user_name
+
+    FROM tickets
+    INNER JOIN categories ON categories.id = tickets.category_id
+    INNER JOIN priorities ON priorities.id = tickets.priority_id
+    INNER JOIN users ON users.id = tickets.user_id
+  `;
+
+  let query = baseQuery;
+
+  // WHERE feltételek összeállítása
+  if (conditions.length > 0) {
+    query += ` WHERE ${conditions.join(" AND ")}`;
+  }
+
+  query += ` ORDER BY tickets.created_at DESC`;
+
+  console.log("SQL:", query);
+  console.log("VALUES:", values);
+
+  const results = await pool.query(query, values);
+
+  return results.rows;
+};
+
+const findAllTickets2 = async ({ userId, role }) => {
   // if (role === "ADMIN") {
   //   const results = await pool.query(
   //     `

@@ -7,6 +7,7 @@ import { IoTicketOutline } from "react-icons/io5";
 import { IoIosArrowForward } from "react-icons/io";
 import { IoIosArrowBack } from "react-icons/io";
 import styles from "./TicketsPage.module.css";
+import { useState } from "react";
 
 const statusMap = {
   OPEN: "open",
@@ -16,14 +17,46 @@ const statusMap = {
 };
 
 export default function TicketsPage() {
+  // Szűrők állapotai
+  const [title, setTitle] = useState("");
+  const [status, setStatus] = useState("");
+  const [category, setCategory] = useState("");
+  const [priority, setPriority] = useState("");
+
+  // Query string összeállítása
+  const queryParams = new URLSearchParams();
+
+  if (title) {
+    queryParams.set("title", title);
+  }
+
+  if (status) {
+    queryParams.set("status", status);
+  }
+
+  if (category) {
+    queryParams.set("category", category);
+  }
+
+  if (priority) {
+    queryParams.set("priority", priority);
+  }
+
+  const queryString = queryParams.toString();
+
+  console.log("Lekérdezési URL:", `/tickets?${queryString}`);
+
+  // Hibajegyek lekérdezése a szűrők alapján
   const { data: tickets, isLoading: isTicketsFetching } = useFetch(
-    "/tickets",
+    `/tickets${queryString ? `?${queryString}` : ""}`,
     "Nem sikerült lekérni a jegyeket",
   );
+
   const { data: categories, isLoading: isCategoriesFetching } = useFetch(
     "/categories",
     "Nem sikerült lekérni a kategóriákat",
   );
+
   const { data: priorities, isLoading: isPrioritiesFetching } = useFetch(
     "/priorities",
     "Nem sikerült lekérni a prioritásokat",
@@ -41,15 +74,24 @@ export default function TicketsPage() {
       />
 
       <div className={styles.filterBar}>
+        {/* Cím keresése */}
         <div>
           <input
+            type="search"
             aria-label="Keresés címben"
             placeholder="Keresés címben..."
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
           ></input>
         </div>
 
+        {/* Státusz keresése */}
         <div>
-          <select aria-label="Státusz">
+          <select
+            aria-label="Státusz"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
             <option value="">Minden státusz</option>
             <option value="OPEN">Nyitott</option>
             <option value="IN_PROGRESS">Folyamatban</option>
@@ -58,12 +100,17 @@ export default function TicketsPage() {
           </select>
         </div>
 
+        {/* Kategória keresése */}
         <div>
           {!isCategoriesFetching && categories.length > 0 && (
-            <select aria-label="Kategória">
+            <select
+              aria-label="Kategória"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
               <option value="">Minden kategória</option>
               {categories.map((category) => (
-                <option key={category.id} value={category.name}>
+                <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}
@@ -71,12 +118,17 @@ export default function TicketsPage() {
           )}
         </div>
 
+        {/* Prioritások keresése */}
         <div>
           {!isPrioritiesFetching && priorities.length > 0 && (
-            <select aria-label="Prioritás">
+            <select
+              aria-label="Prioritás"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+            >
               <option value="">Minden prioritás</option>
               {priorities.map((priority) => (
-                <option key={priority.id} value={priority.name}>
+                <option key={priority.id} value={priority.id}>
                   {priority.name}
                 </option>
               ))}
