@@ -8,6 +8,7 @@ export default function useFetch(
 ) {
   // const [data, setData] = useState(initialValue);
   const [data, setData] = useState([]);
+  const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function useFetch(
 
         if (!ignore) {
           setData(result.data);
+          setPagination(result.pagination ?? null);
         }
       } catch (error) {
         console.error(error);
@@ -43,6 +45,7 @@ export default function useFetch(
   return {
     data,
     setData,
+    pagination,
     isLoading,
   };
 }

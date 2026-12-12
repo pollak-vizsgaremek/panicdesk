@@ -22,32 +22,33 @@ export default function TicketsPage() {
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [priority, setPriority] = useState("");
+  const [page, setPage] = useState(1);
+
+  // nem kell setLimit, kézzel beírom amennyi lekérdezést akarok 1 oldalhoz
+  // const [limit, setLimit] = useState(10);
+  const [limit] = useState(4);
 
   // Query string összeállítása
   const queryParams = new URLSearchParams();
 
-  if (title) {
-    queryParams.set("title", title);
-  }
+  queryParams.set("page", page);
+  queryParams.set("limit", limit);
 
-  if (status) {
-    queryParams.set("status", status);
-  }
-
-  if (category) {
-    queryParams.set("category", category);
-  }
-
-  if (priority) {
-    queryParams.set("priority", priority);
-  }
+  if (title) queryParams.set("title", title);
+  if (status) queryParams.set("status", status);
+  if (category) queryParams.set("category", category);
+  if (priority) queryParams.set("priority", priority);
 
   const queryString = queryParams.toString();
 
-  console.log("Lekérdezési URL:", `/tickets?${queryString}`);
+  // console.log("Lekérdezési URL:", `/tickets?${queryString}`);
 
   // Hibajegyek lekérdezése a szűrők alapján
-  const { data: tickets, isLoading: isTicketsFetching } = useFetch(
+  const {
+    data: tickets,
+    pagination,
+    isLoading: isTicketsFetching,
+  } = useFetch(
     `/tickets${queryString ? `?${queryString}` : ""}`,
     "Nem sikerült lekérni a jegyeket",
   );
@@ -81,7 +82,10 @@ export default function TicketsPage() {
             aria-label="Keresés címben"
             placeholder="Keresés címben..."
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setPage(1);
+            }}
           ></input>
         </div>
 
@@ -90,7 +94,10 @@ export default function TicketsPage() {
           <select
             aria-label="Státusz"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">Minden státusz</option>
             <option value="OPEN">Nyitott</option>
@@ -106,7 +113,10 @@ export default function TicketsPage() {
             <select
               aria-label="Kategória"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">Minden kategória</option>
               {categories.map((category) => (
@@ -124,7 +134,10 @@ export default function TicketsPage() {
             <select
               aria-label="Prioritás"
               value={priority}
-              onChange={(e) => setPriority(e.target.value)}
+              onChange={(e) => {
+                setPriority(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="">Minden prioritás</option>
               {priorities.map((priority) => (
@@ -171,14 +184,25 @@ export default function TicketsPage() {
       )}
 
       <nav className={styles.pagination}>
-        <button type="button" disabled>
+        <button
+          type="button"
+          disabled={!pagination?.hasPreviousPage || isTicketsFetching}
+          onClick={() => setPage((prev) => prev - 1)}
+        >
           <IoIosArrowBack className={styles.icon} />
           <span>Előző</span>
         </button>
 
-        <span>1 / 6</span>
+        <span>
+          {pagination?.currentPage ?? 1} /{" "}
+          {Math.max(pagination?.totalPages ?? 0, 1)}
+        </span>
 
-        <button type="button">
+        <button
+          type="button"
+          disabled={!pagination?.hasNextPage || isTicketsFetching}
+          onClick={() => setPage((prev) => prev + 1)}
+        >
           <span>Következő</span>
           <IoIosArrowForward className={styles.icon} />
         </button>

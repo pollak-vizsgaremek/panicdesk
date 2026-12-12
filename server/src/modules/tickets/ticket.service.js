@@ -7,7 +7,29 @@ const findAllTickets = async ({
   status,
   category,
   priority,
+  page = 1,
+  limit = 10,
 }) => {
+  // Pagination értékek ellenőrzése
+  const currentPage = Number.isInteger(page) && page > 0 ? page : 1;
+  const pageSize = Number.isInteger(limit)
+    ? Math.min(Math.max(limit, 1), 100)
+    : 10;
+
+  // pageSize:
+  // Miért hasznos ez a paginationnél?
+  // Tegyük fel, hogy valaki ilyen API-kérést küld:
+  // GET /tickets?page=1&limit=1000000
+
+  // Ha nem korlátoznád a limit értékét, a szerver akár egymillió rekordot is megpróbálhatna lekérni.
+
+  // Ezzel a megoldással:
+  // - Minimum 1 rekordot kér le.
+  // - Maximum 100 rekordot kér le.
+  // - Ha nem megfelelő a limit, alapértelmezetten 10 rekordot kér le.
+
+  const offset = (currentPage - 1) * pageSize;
+
   const conditions = [];
   const values = [];
 
@@ -43,7 +65,32 @@ const findAllTickets = async ({
     conditions.push(`tickets.priority_id = $${values.length}`);
   }
 
-  const baseQuery = `
+  const baseFrom = `
+      FROM tickets
+      INNER JOIN categories ON categories.id = tickets.category_id
+      INNER JOIN priorities ON priorities.id = tickets.priority_id
+      INNER JOIN users ON users.id = tickets.user_id
+    `;
+
+  const whereClause =
+    conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+
+  // I. Összes találat megszámolása
+  const countQuery = `
+    SELECT COUNT(tickets.id) AS total
+    ${baseFrom}
+    ${whereClause}
+  `;
+
+  const countResult = await pool.query(countQuery, values);
+
+  const totalItems = Number(countResult.rows[0].total);
+  const totalPages = Math.ceil(totalItems / pageSize);
+
+  // II. Aktuális oldal lekérdezése
+  const dataValues = [...values, pageSize, offset];
+
+  const dataQuery = `
     SELECT
       tickets.id,
       tickets.title,
@@ -62,27 +109,34 @@ const findAllTickets = async ({
 
       users.name AS user_name
 
-    FROM tickets
-    INNER JOIN categories ON categories.id = tickets.category_id
-    INNER JOIN priorities ON priorities.id = tickets.priority_id
-    INNER JOIN users ON users.id = tickets.user_id
+    ${baseFrom}
+    ${whereClause}
+
+    ORDER BY tickets.created_at DESC, tickets.id DESC
+    LIMIT $${dataValues.length - 1}
+    OFFSET $${dataValues.length}
   `;
 
-  let query = baseQuery;
+  const result = await pool.query(dataQuery, dataValues);
 
-  // WHERE feltételek összeállítása
-  if (conditions.length > 0) {
-    query += ` WHERE ${conditions.join(" AND ")}`;
-  }
+  return {
+    tickets: result.rows,
+    pagination: {
+      currentPage,
+      limit: pageSize,
+      totalItems,
+      totalPages,
+      hasNextPage: currentPage < totalPages,
+      hasPreviousPage: currentPage > 1,
+    },
+  };
 
-  query += ` ORDER BY tickets.created_at DESC`;
-
-  console.log("SQL:", query);
-  console.log("VALUES:", values);
-
-  const results = await pool.query(query, values);
-
-  return results.rows;
+  // LIMIT: ennyi rekordot kérünk le
+  // OFFSET: ennyi rekordot átugrunk
+  // COUNT: megszámolja a szűrésnek megfelelő rekordokat.
+  // totalPages: kiszámolja az oldalak számát.
+  // hasNextPage és hasPreviousPage: a frontend ezek alapján tudja letiltani a lapozó gombokat.
+  // Példa: 56 találat és 10-es limit esetén 6 oldal lesz.
 };
 
 const findAllTickets2 = async ({ userId, role }) => {

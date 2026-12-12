@@ -4,21 +4,31 @@ const getAllTickets = async (req, res) => {
   const userId = req.user.id;
   const role = req.user.role;
 
-  const { title, status, category, priority } = req.query;
+  const {
+    title,
+    status,
+    category,
+    priority,
+    page = "1",
+    limit = "10",
+  } = req.query;
 
   try {
-    const tickets = await ticketService.findAllTickets({
+    const result = await ticketService.findAllTickets({
       userId,
       role,
       title,
       status,
       category,
       priority,
+      page: Number(page),
+      limit: Number(limit),
     });
 
     res.status(200).json({
       message: "Server: Sikeresen lekérted a jegyeket.",
-      data: tickets,
+      data: result.tickets,
+      pagination: result.pagination,
     });
   } catch (error) {
     console.error("Server: Hiba történt a jegyek lekérdezésekor:", error);
