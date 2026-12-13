@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import StatusBadge from "../../components/StatusBadge/StatusBadge";
+import { formatDate } from "../../utils/formatDate";
 
 import { IoArrowUndoOutline } from "react-icons/io5";
 import styles from "./TicketDetailPage.module.css";
@@ -252,7 +253,7 @@ export default function TicketDetailPage() {
 
         <div>
           <p>Létrehozva</p>
-          <span>{ticket.created_at}</span>
+          <span>{formatDate(ticket.created_at)}</span>
         </div>
       </div>
 
@@ -273,7 +274,7 @@ export default function TicketDetailPage() {
               <div key={message.id} className={styles.messageCard}>
                 <div className={styles.messageHeader}>
                   <p>{message.user_name}</p>
-                  <span>{message.created_at}</span>
+                  <span>{formatDate(message.created_at)}</span>
                 </div>
 
                 <p className={styles.message}>{message.content}</p>

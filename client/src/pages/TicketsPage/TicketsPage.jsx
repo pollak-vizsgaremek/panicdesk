@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import useFetch from "../../hooks/useFetch.js";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import StatusBadge from "../../components/StatusBadge/StatusBadge";
+import { formatDate } from "../../utils/formatDate.js";
 
 import { IoTicketOutline } from "react-icons/io5";
 import { IoIosArrowForward } from "react-icons/io";
@@ -167,7 +168,9 @@ export default function TicketsPage() {
             >
               <div className={styles.ticketCardTop}>
                 <StatusBadge status={statusMap[ticket.status]} />
-                <span className={styles.ticketDate}>{ticket.created_at}</span>
+                <span className={styles.ticketDate}>
+                  {formatDate(ticket.created_at)}
+                </span>
               </div>
 
               <h2>{ticket.title}</h2>
