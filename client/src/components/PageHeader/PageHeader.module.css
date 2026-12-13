@@ -16,6 +16,9 @@
 .title {
   color: var(--color-text-primary);
   margin-bottom: 2rem;
+
+  max-width: min(70rem, 60vw);
+  overflow-wrap: anywhere;
 }
 
 .description {

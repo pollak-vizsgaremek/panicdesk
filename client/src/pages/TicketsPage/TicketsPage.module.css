@@ -45,6 +45,9 @@
   border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 2.2rem;
+
+  /* height: 20rem; */
+  overflow: hidden;
 }
 
 .ticketCard:hover {
@@ -66,10 +69,22 @@
 .ticketCard h2 {
   margin: 1.7rem 0 0.8rem 0;
   font-size: 1.9rem;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ticketCard p {
   color: var(--color-text-secondary);
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ticketMeta {
