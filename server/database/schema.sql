@@ -75,7 +75,7 @@ ALTER TABLE tickets
 ADD CONSTRAINT fk_tickets_users
 FOREIGN KEY(user_id)
 REFERENCES users(id)
-ON DELETE RESTRICT;
+ON DELETE CASCADE;
 
 ALTER TABLE tickets
 ADD CONSTRAINT fk_tickets_categories
@@ -93,7 +93,7 @@ ALTER TABLE messages
 ADD CONSTRAINT fk_messages_users
 FOREIGN KEY(user_id)
 REFERENCES users(id)
-ON DELETE RESTRICT;
+ON DELETE CASCADE;
 
 ALTER TABLE messages
 ADD CONSTRAINT fk_messages_tickets
