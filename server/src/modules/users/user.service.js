@@ -5,7 +5,8 @@ const USER_SELECT_FIELDS = `
   name,
   email,
   role,
-  created_at
+  created_at,
+  password_hash
 `;
 
 const findAllUsers = async ({ name, role }) => {

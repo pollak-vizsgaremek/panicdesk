@@ -77,7 +77,7 @@ const register = async ({ name, email, password }) => {
 
     return result.rows[0];
   } catch (error) {
-    // versenyhelyzet: két egyidejű regisztráció ugyanarra az e-mailre :) (PostgreSQL unique violation)
+    // versenyhelyzet: két egyidejű regisztráció ugyanarra az e-mailre (PostgreSQL unique violation)
     if (error.code === "23505") {
       throw new AppError(
         409,

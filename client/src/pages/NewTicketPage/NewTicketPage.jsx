@@ -130,7 +130,7 @@ export default function NewTicketPage() {
             <select
               id="priority"
               name="priorityId"
-              value={form.categoryId}
+              value={form.priorityId}
               onChange={handleChange}
             >
               <option value="">Válassz prioritást</option>
