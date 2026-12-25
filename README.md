@@ -6,6 +6,11 @@ Az adminisztrátorok kezelhetik a beérkező hibajegyeket, módosíthatják azok
 
 A hibajegyekhez kapcsolódó üzenetváltási lehetőség biztosítja a felhasználók és az adminisztrátorok közötti folyamatos kommunikációt.
 
+# Előfeltételek
+
+- Node         24
+- Postgresql   18
+
 # Backend (Express)
 
 ### Telepített csomagok
