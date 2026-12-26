@@ -1,0 +1,101 @@
+import pool from "../../config/database.js";
+
+const USER_SELECT_FIELDS = `
+  id,
+  name,
+  email,
+  role,
+  created_at,
+  password_hash
+`;
+
+const findAllUsers = async ({ name, role }) => {
+  const conditions = [];
+  const values = [];
+
+  if (name) {
+    values.push(`%${name}%`);
+    conditions.push(`unaccent(name) ILIKE unaccent($${values.length})`);
+  }
+
+  if (role) {
+    values.push(role);
+    conditions.push(`role = $${values.length}`);
+  }
+
+  const whereClause =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  const results = await pool.query(
+    `
+      SELECT ${USER_SELECT_FIELDS}
+      FROM users
+      ${whereClause}
+      ORDER BY name ASC
+    `,
+    values,
+  );
+
+  return results.rows;
+};
+
+const findUserById = async (userId) => {
+  const result = await pool.query(
+    `
+      SELECT ${USER_SELECT_FIELDS}
+      FROM users
+      WHERE id = $1
+    `,
+    [userId],
+  );
+
+  // SELECT -> length
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+};
+
+const updateUserRole = async (userId, role) => {
+  const result = await pool.query(
+    `
+      UPDATE users
+      SET role = $1
+      WHERE id = $2
+      RETURNING ${USER_SELECT_FIELDS}
+    `,
+    [role, userId],
+  );
+
+  if (result.rowCount === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+};
+
+const deleteUser = async (userId) => {
+  const result = await pool.query(
+    `
+      DELETE
+      FROM users
+      WHERE id = $1
+      RETURNING ${USER_SELECT_FIELDS}
+    `,
+    [userId],
+  );
+
+  if (result.rowCount === 0) {
+    return null;
+  }
+
+  return result.rows[0];
+};
+
+export default {
+  findAllUsers,
+  findUserById,
+  updateUserRole,
+  deleteUser,
+};
