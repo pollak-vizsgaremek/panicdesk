@@ -7,6 +7,9 @@ import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 const LoginPage = lazy(() => import("./pages/LoginPage/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage/RegisterPage"));
 const HomePage = lazy(() => import("./pages/HomePage/HomePage"));
+const AdminDashboardPage = lazy(
+  () => import("./pages/AdminDashboardPage/AdminDashboardPage"),
+);
 
 const loadingStyle = {
   display: "flex",
@@ -30,6 +33,14 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
+
+                {/* ADMIN ROUTES */}
+                <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                  <Route
+                    path="/admin-dashboard"
+                    element={<AdminDashboardPage />}
+                  />
+                </Route>
               </Route>
             </Route>
           </Routes>
