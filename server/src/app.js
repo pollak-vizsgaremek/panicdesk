@@ -8,6 +8,7 @@ import categoryRoutes from "./modules/categories/category.routes.js";
 import priorityRoutes from "./modules/priorities/priority.routes.js";
 import ticketRoutes from "./modules/tickets/ticket.routes.js";
 import messageRoutes from "./modules/messages/message.routes.js";
+import statisticsRoutes from "./modules/statistics/statistics.routes.js";
 
 import { notFoundHandler } from "./middleware/notFound.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
@@ -31,6 +32,7 @@ app.use("/categories", categoryRoutes);
 app.use("/priorities", priorityRoutes);
 app.use("/tickets", ticketRoutes);
 app.use("/messages", messageRoutes);
+app.use("/statistics", statisticsRoutes);
 
 // 3. NOT FOUND
 app.use(notFoundHandler);
